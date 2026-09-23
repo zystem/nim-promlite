@@ -4,6 +4,7 @@ description   = "Snapshot-oriented library for small long-running Prometheus exp
 license       = "MIT"
 srcDir        = "src"
 skipDirs      = @["tests", "examples"]
+installFiles  = @["COPYING"]
 
 requires "nim >= 2.0.0"
 
