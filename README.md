@@ -33,11 +33,12 @@ on this non-privileged port.
 - conflicting metric TYPE detection
 - disk-backed cached responses under `/data` by default
 - `/metrics` and `/healthz`
+- optional HTTPS and mutual TLS (see "TLS")
 - optional periodic refresh
 - exporter self-metrics
 
 The package intentionally avoids persistent metric registries, histograms,
-summaries, exemplars, OpenMetrics negotiation, TLS, middleware, and async
+summaries, exemplars, OpenMetrics negotiation, middleware, and async
 framework integration.
 
 ## Install
@@ -96,6 +97,43 @@ Content-Length: <file length>
 `GET /healthz` returns `ok`.
 
 `GET /healthz` returns `ok` from `/data/healthz`.
+
+## TLS
+
+Give the exporter a certificate chain and a private key (PEM, unencrypted) and it serves
+HTTPS instead of HTTP on the same port:
+
+```nim
+let exporter = newExporter(
+  refreshIntervalSeconds = 60,
+  collector = collect,
+  tlsCertFile = "/tls/tls.crt",      # chain, leaf first
+  tlsKeyFile = "/tls/tls.key",
+  tlsClientCaFile = ""               # set it to require client certificates (mutual TLS)
+)
+exporter.run()
+```
+
+Prometheus side: `scheme: https` and `tls_config` with `ca_file` (and `cert_file` /
+`key_file` for mutual TLS).
+
+- TLS 1.2 and 1.3, by [nim-bearssl-tls](https://github.com/zystem/nim-bearssl-tls) (BearSSL),
+  no OpenSSL. The HTTP server stays the single-threaded darkhttpd loop; the TLS layer is driven
+  from it, so there is no extra thread.
+- `start` raises `ValueError`/`TlsError` when a file is missing or not valid; with only one of
+  `tlsCertFile` and `tlsKeyFile`, `newExporter` raises.
+- **Renewal without a restart**: at most once a second, when a new connection arrives, the
+  files' modification times are compared; a changed file builds a new configuration for the
+  connections to come. Connections already open keep the old one. If the new files cannot be
+  built (a certificate replaced before its key), a line goes to stderr and the old certificate
+  stays until a file changes again. Symlinked files (a Kubernetes Secret volume) work.
+- Plain HTTP on a TLS exporter is refused (the connection is closed).
+- Build with `-d:promliteNoTls` to leave TLS and its dependency out; `tlsCertFile` then raises.
+- Not done: ALPN (HTTP/1.1 only), revocation checks, per-path rules.
+
+Tested by `nimble test` (suite "TLS"): HTTPS answer, untrusted server refused, mutual TLS with
+a right and a wrong client certificate, certificate renewal, an answer of 300 KB in many
+records identical to the file. Not run: other clients (Prometheus itself), arm64, sanitizers.
 
 ## Snapshot Model
 

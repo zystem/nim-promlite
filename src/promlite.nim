@@ -24,6 +24,9 @@ type
     metricsFileName: string
     forceGcAfterRefresh: bool
     strictNames: bool
+    tlsCertFile: string
+    tlsKeyFile: string
+    tlsClientCaFile: string
     collector: Collector
     lock: Lock
     cache: CachedResponse
@@ -40,6 +43,10 @@ const
   DefaultDataDir* = "/data"
   DefaultMetricsFileName* = "metrics"
   MetricsContentType* = "text/plain; version=0.0.4; charset=utf-8"
+
+when not defined(promliteNoTls):
+  import promlite/tlsglue
+  {.passC: "-DPROMLITE_TLS".}
 
 {.compile: "promlite/vendor/darkhttpd_promlite.c".}
 
@@ -204,8 +211,24 @@ proc forceGarbageCollection() =
 proc newExporter*(address = "0.0.0.0"; port = DefaultPort; refreshIntervalSeconds = 0;
     collector: Collector = nil; dataDir = DefaultDataDir;
     metricsFileName = DefaultMetricsFileName; strictNames = true;
-    forceGcAfterRefresh = true): Exporter =
+    forceGcAfterRefresh = true; tlsCertFile = ""; tlsKeyFile = "";
+    tlsClientCaFile = ""): Exporter =
+  ## `tlsCertFile` and `tlsKeyFile` (PEM) switch the server to HTTPS (TLS 1.2 and 1.3,
+  ## bearssl_tls). The files are checked once when the exporter starts (`start` raises when they
+  ## are not valid) and read again when they change, so a renewed certificate serves new
+  ## connections without a restart. `tlsClientCaFile` also requires client certificates signed
+  ## by that CA (mutual TLS). Not available with `-d:promliteNoTls`.
+  if (tlsCertFile.len > 0) != (tlsKeyFile.len > 0):
+    raise newException(ValueError, "tlsCertFile and tlsKeyFile must be set together")
+  if tlsClientCaFile.len > 0 and tlsCertFile.len == 0:
+    raise newException(ValueError, "tlsClientCaFile needs tlsCertFile and tlsKeyFile")
+  when defined(promliteNoTls):
+    if tlsCertFile.len > 0:
+      raise newException(ValueError, "TLS is not compiled in (-d:promliteNoTls)")
   new(result)
+  result.tlsCertFile = tlsCertFile
+  result.tlsKeyFile = tlsKeyFile
+  result.tlsClientCaFile = tlsClientCaFile
   result.address = address
   result.port = port
   result.refreshIntervalSeconds = refreshIntervalSeconds
@@ -307,6 +330,10 @@ when compileOption("threads"):
       sleep(exporter.refreshIntervalSeconds * 1000)
 
   proc darkhttpdLoop(exporter: Exporter) {.thread.} =
+    when not defined(promliteNoTls):
+      if exporter.tlsCertFile.len > 0:
+        tlsInit(Files(cert: exporter.tlsCertFile, key: exporter.tlsKeyFile,
+          clientCa: exporter.tlsClientCaFile))
     let portText = $exporter.port
     var args = allocCStringArray([
       "darkhttpd",
@@ -324,6 +351,11 @@ when compileOption("threads"):
 proc start*(exporter: Exporter) =
   if exporter.collector.isNil:
     raise newException(ValueError, "collector is not configured")
+  when not defined(promliteNoTls):
+    if exporter.tlsCertFile.len > 0:
+      # fail here, in the caller's thread, when the files are not usable
+      discard build(Files(cert: exporter.tlsCertFile, key: exporter.tlsKeyFile,
+        clientCa: exporter.tlsClientCaFile))
   exporter.ensureMetricsFile()
   if exporter.refreshIntervalSeconds > 0:
     when compileOption("threads"):

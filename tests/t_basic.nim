@@ -1,6 +1,7 @@
 import std/[math, net, os, osproc, strutils, unittest]
 
 import promlite
+import bearssl_tls
 
 proc checkWithPromtool(metrics: string): bool =
   if findExe("promtool").len == 0:
@@ -60,6 +61,11 @@ proc collectEscapedMetric(m: var MetricsBuilder) {.gcsafe.} =
   m.gauge("escaped_metric", 1,
     labels = {"quote": "a\"b", "slash": "a\\b", "line": "a\nb"})
 
+proc collectBigMetrics(m: var MetricsBuilder) {.gcsafe.} =
+  m.help("big_metric", "Many samples, so the answer is many TLS records")
+  for i in 0 ..< 6000:
+    m.gauge("big_metric", i, labels = {"index": $i, "padding": "xxxxxxxxxxxxxxxxxxxx"})
+
 proc collectSlowMetric(m: var MetricsBuilder) {.gcsafe.} =
   sleep(1500)
   m.help("slow_start_metric", "Metric emitted after slow initial refresh")
@@ -98,8 +104,12 @@ proc checkValueMetrics(metrics: string) =
   check metrics.contains("value_cache_entries{state=\"warm\",zone=\"a\"} 9\n")
   check checkWithPromtool(metrics)
 
-proc runTcpTestServer(mode: string; port: Port; dataDir: string) =
+proc runTcpTestServer(mode: string; port: Port; dataDir: string;
+    tls: seq[string] = @[]) =
   let exporter = newExporter(
+    tlsCertFile = (if tls.len > 0: tls[0] else: ""),
+    tlsKeyFile = (if tls.len > 1: tls[1] else: ""),
+    tlsClientCaFile = (if tls.len > 2: tls[2] else: ""),
     address = "127.0.0.1",
     port = int(port),
     dataDir = dataDir,
@@ -109,21 +119,87 @@ proc runTcpTestServer(mode: string; port: Port; dataDir: string) =
       of "escape": collectEscapedMetric
       of "slow-start": collectSlowMetric
       of "values": collectValueMetrics
+      of "big": collectBigMetrics
       else: collectTcpMetric
   )
   exporter.run()
 
-proc startTcpTestServer(mode: string; port: Port; dataDir: string): Process =
-  startProcess(getAppFilename(), args = ["--tcp-test-server", mode, $int(port), dataDir])
+proc startTcpTestServer(mode: string; port: Port; dataDir: string;
+    tls: seq[string] = @[]): Process =
+  startProcess(getAppFilename(),
+    args = @["--tcp-test-server", mode, $int(port), dataDir] & tls)
 
 proc stopTcpTestServer(process: Process) =
   process.terminate()
   discard process.waitForExit(2000)
   process.close()
 
-if paramCount() == 4 and paramStr(1) == "--tcp-test-server":
-  runTcpTestServer(paramStr(2), Port(parseInt(paramStr(3))), paramStr(4))
+if paramCount() >= 4 and paramStr(1) == "--tcp-test-server":
+  runTcpTestServer(paramStr(2), Port(parseInt(paramStr(3))), paramStr(4),
+    commandLineParams()[4 .. ^1])
   quit(0)
+
+proc makeCert(dir, name: string) =
+  ## Self-signed certificate for 127.0.0.1 (it is its own CA).
+  createDir(dir)
+  let p = startProcess("openssl", args = ["req", "-x509", "-newkey", "ec",
+    "-pkeyopt", "ec_paramgen_curve:prime256v1", "-nodes",
+    "-keyout", dir / (name & ".key"), "-out", dir / (name & ".crt"),
+    "-subj", "/CN=" & name, "-days", "1",
+    "-addext", "subjectAltName=IP:127.0.0.1"], options = {poUsePath})
+  doAssert p.waitForExit() == 0
+  p.close()
+
+proc tlsGet(port: Port; path, trustCa: string; clientCert = ""; clientKey = ""): string =
+  ## One HTTPS request over bearssl_tls. Raises on a failed handshake (untrusted server, or a
+  ## client the server refused) and on a connection that closes before any answer.
+  let cfg = tlsClientConfig(readFile(trustCa),
+    if clientCert.len > 0: readFile(clientCert) else: "",
+    if clientKey.len > 0: readFile(clientKey) else: "")
+  let t = newClientTls(cfg, "127.0.0.1", [])
+  var sock = newSocket(buffered = false)
+  defer: sock.close()
+  sock.connect("127.0.0.1", port)
+  var buf = newString(16 * 1024)
+  var got: seq[byte]
+  var requested = false
+  var pending: seq[byte]          # received bytes the engine has not taken yet
+  while true:
+    if pending.len > 0:
+      let taken = t.pushRecords(pending)
+      pending = pending[taken .. ^1]
+    t.flush()
+    let records = t.pullRecords()
+    if records.len > 0:
+      sock.send(cast[string](records))
+    t.checkPeer()
+    if t.handshakeDone and not requested:
+      requested = true
+      let req = "GET " & path & " HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n"
+      discard t.pushApp(req.toOpenArrayByte(0, req.high))
+      continue
+    t.pullApp(got)
+    if pending.len > 0:
+      continue
+    if t.isClosed:
+      break
+    let n = sock.recv(buf[0].addr, buf.len)
+    if n <= 0:
+      break
+    pending.add buf.toOpenArrayByte(0, n - 1)
+  if got.len == 0:
+    raise newException(IOError, "no answer: " & t.errorMessage)
+  cast[string](got)
+
+proc waitForTls(port: Port; path, trustCa: string): string =
+  for _ in 0 ..< 100:
+    try:
+      result = tlsGet(port, path, trustCa)
+      if result.len > 0:
+        return
+    except CatchableError:
+      sleep(50)
+  raise newException(IOError, "test HTTPS server did not respond")
 
 suite "MetricsBuilder":
   test "formats metrics with HELP, TYPE, and labels":
@@ -343,3 +419,124 @@ suite "HTTP serving":
     check metrics.contains("promlite_refresh_failures_total 1\n")
     check checkWithPromtool(metrics)
     removeDir(dataDir)
+
+
+suite "TLS":
+  test "serves /metrics and /healthz over HTTPS and refuses plain HTTP":
+    let dataDir = getTempDir() / "promlite-tls"
+    let certDir = getTempDir() / "promlite-tls-certs"
+    removeDir(dataDir)
+    removeDir(certDir)
+    makeCert(certDir, "server")
+    makeCert(certDir, "other")
+    let port = freeTcpPort()
+    let process = startTcpTestServer("plain", port, dataDir,
+      @[certDir / "server.crt", certDir / "server.key"])
+    try:
+      let metricsResponse = waitForTls(port, "/metrics", certDir / "server.crt")
+      check metricsResponse.contains("HTTP/1.1 200 OK\r\n")
+      check responseBody(metricsResponse).contains("tcp_metric 3\n")
+      let health = tlsGet(port, "/healthz", certDir / "server.crt")
+      check health.endsWith("ok\n")
+      # a client that does not trust the certificate must fail the handshake
+      expect CatchableError:
+        discard tlsGet(port, "/metrics", certDir / "other.crt")
+      # plain HTTP must not get metrics from the TLS port
+      let plain = try: httpRequest(port, "/metrics") except CatchableError: ""
+      check not plain.contains("tcp_metric")
+    finally:
+      stopTcpTestServer(process)
+      removeDir(dataDir)
+      removeDir(certDir)
+
+  test "requires a client certificate when a client CA is set":
+    let dataDir = getTempDir() / "promlite-mtls"
+    let certDir = getTempDir() / "promlite-mtls-certs"
+    removeDir(dataDir)
+    removeDir(certDir)
+    makeCert(certDir, "server")
+    makeCert(certDir, "client")
+    makeCert(certDir, "stranger")
+    let port = freeTcpPort()
+    let process = startTcpTestServer("plain", port, dataDir,
+      @[certDir / "server.crt", certDir / "server.key", certDir / "client.crt"])
+    try:
+      var ok = ""
+      for _ in 0 ..< 100:
+        try:
+          ok = tlsGet(port, "/metrics", certDir / "server.crt",
+            certDir / "client.crt", certDir / "client.key")
+          break
+        except CatchableError:
+          sleep(50)
+      check ok.contains("tcp_metric 3\n")
+      expect CatchableError:
+        let r = tlsGet(port, "/metrics", certDir / "server.crt")
+        if r.len == 0: raise newException(IOError, "closed")
+      expect CatchableError:
+        let r = tlsGet(port, "/metrics", certDir / "server.crt",
+          certDir / "stranger.crt", certDir / "stranger.key")
+        if r.len == 0: raise newException(IOError, "closed")
+    finally:
+      stopTcpTestServer(process)
+      removeDir(dataDir)
+      removeDir(certDir)
+
+  test "uses a renewed certificate for new connections without a restart":
+    let dataDir = getTempDir() / "promlite-tls-reload"
+    let certDir = getTempDir() / "promlite-tls-reload-certs"
+    removeDir(dataDir)
+    removeDir(certDir)
+    makeCert(certDir, "first")
+    makeCert(certDir, "second")
+    copyFile(certDir / "first.crt", certDir / "live.crt")
+    copyFile(certDir / "first.key", certDir / "live.key")
+    let port = freeTcpPort()
+    let process = startTcpTestServer("plain", port, dataDir,
+      @[certDir / "live.crt", certDir / "live.key"])
+    try:
+      check waitForTls(port, "/healthz", certDir / "first.crt").endsWith("ok\n")
+      sleep(1100) # file mtimes have a one second resolution
+      copyFile(certDir / "second.key", certDir / "live.key")
+      copyFile(certDir / "second.crt", certDir / "live.crt")
+      # the server looks at the files when a connection arrives, at most once a second
+      var renewed = false
+      for _ in 0 ..< 40:
+        try:
+          discard tlsGet(port, "/healthz", certDir / "second.crt")
+          renewed = true
+          break
+        except CatchableError:
+          sleep(100)
+      check renewed
+      expect CatchableError:
+        discard tlsGet(port, "/healthz", certDir / "first.crt")
+    finally:
+      stopTcpTestServer(process)
+      removeDir(dataDir)
+      removeDir(certDir)
+
+  test "serves an answer of many records and the same bytes as plain HTTP":
+    let dataDir = getTempDir() / "promlite-tls-big"
+    let certDir = getTempDir() / "promlite-tls-big-certs"
+    removeDir(dataDir)
+    removeDir(certDir)
+    makeCert(certDir, "server")
+    let port = freeTcpPort()
+    let process = startTcpTestServer("big", port, dataDir,
+      @[certDir / "server.crt", certDir / "server.key"])
+    try:
+      let viaTls = responseBody(waitForTls(port, "/metrics", certDir / "server.crt"))
+      check viaTls.len > 300_000
+      check viaTls == readFile(dataDir / "metrics")
+      check viaTls.contains("big_metric{index=\"5999\",padding=\"xxxxxxxxxxxxxxxxxxxx\"} 5999\n")
+    finally:
+      stopTcpTestServer(process)
+      removeDir(dataDir)
+      removeDir(certDir)
+
+  test "rejects half-configured TLS":
+    expect ValueError:
+      discard newExporter(tlsCertFile = "a.crt")
+    expect ValueError:
+      discard newExporter(tlsClientCaFile = "ca.crt")

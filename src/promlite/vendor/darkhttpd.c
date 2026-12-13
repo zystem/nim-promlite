@@ -243,6 +243,11 @@ struct connection {
     LIST_ENTRY(connection) entries;
 
     int socket;
+#ifdef PROMLITE_TLS
+    void *tls;     /* TLS session of the Nim side, NULL for plain HTTP */
+    int tls_wait;  /* 0 none, 1 needs socket readable, 2 needs writable */
+    int tls_drain; /* reply handed to TLS, its records not all sent yet */
+#endif
 #ifdef HAVE_INET6
     struct in6_addr client;
 #else
@@ -509,6 +514,64 @@ static void appendf(struct apbuf *buf, const char *format, ...) {
 }
 
 /* Make the specified socket non-blocking. */
+#ifdef PROMLITE_TLS
+/* TLS is done on the Nim side (bearssl_tls, src/promlite/tlsglue.nim); these
+ * move plaintext. Results: > 0 bytes, 0 closed, PL_TLS_WANT_READ,
+ * PL_TLS_WANT_WRITE (try again when the socket is readable / writable) and
+ * PL_TLS_ERROR. */
+#define PL_TLS_WANT_READ  (-1)
+#define PL_TLS_WANT_WRITE (-2)
+#define PL_TLS_ERROR      (-3)
+extern int promlite_tls_enabled(void);
+extern void *promlite_tls_open(int fd);
+extern int promlite_tls_read(void *h, void *buf, int len);
+extern int promlite_tls_write(void *h, const void *buf, int len);
+extern int promlite_tls_unsent(void *h);
+extern int promlite_tls_flush(void *h);
+extern void promlite_tls_free(void *h);
+
+static ssize_t tls_result(struct connection *conn, int n) {
+    conn->tls_wait = 0;
+    if (n >= 0) return n;
+    if (n == PL_TLS_WANT_READ) { conn->tls_wait = 1; errno = EAGAIN; return -1; }
+    if (n == PL_TLS_WANT_WRITE) { conn->tls_wait = 2; errno = EAGAIN; return -1; }
+    errno = EIO;
+    return -1;
+}
+
+static ssize_t conn_recv(struct connection *conn, void *buf, size_t len) {
+    if (conn->tls == NULL) return recv(conn->socket, buf, len, 0);
+    if (len > (size_t)(1 << 20)) len = (size_t)(1 << 20);
+    return tls_result(conn, promlite_tls_read(conn->tls, buf, (int)len));
+}
+
+static ssize_t conn_send(struct connection *conn, const void *buf, size_t len) {
+    if (conn->tls == NULL) return send(conn->socket, buf, len, 0);
+    if (len > (size_t)(1 << 20)) len = (size_t)(1 << 20);
+    return tls_result(conn, promlite_tls_write(conn->tls, buf, (int)len));
+}
+
+/* The whole reply was handed to TLS: finish the connection once its records
+ * are on the wire, otherwise stay in SEND_REPLY and drain them. */
+static void conn_finished(struct connection *conn) {
+    if (conn->tls != NULL && promlite_tls_unsent(conn->tls) > 0) {
+        conn->tls_drain = 1;
+        conn->state = SEND_REPLY;
+    } else
+        conn->state = DONE;
+}
+#else
+static ssize_t conn_recv(struct connection *conn, void *buf, size_t len) {
+    return recv(conn->socket, buf, len, 0);
+}
+static ssize_t conn_send(struct connection *conn, const void *buf, size_t len) {
+    return send(conn->socket, buf, len, 0);
+}
+static void conn_finished(struct connection *conn) {
+    conn->state = DONE;
+}
+#endif
+
 static void nonblock_socket(const int sock) {
     int flags = fcntl(sock, F_GETFL);
 
@@ -1277,6 +1340,11 @@ static struct connection *new_connection(void) {
     struct connection *conn = xmalloc(sizeof(struct connection));
 
     conn->socket = -1;
+#ifdef PROMLITE_TLS
+    conn->tls = NULL;
+    conn->tls_wait = 0;
+    conn->tls_drain = 0;
+#endif
     memset(&conn->client, 0, sizeof(conn->client));
     conn->last_active = now;
     conn->request = NULL;
@@ -1349,6 +1417,18 @@ static void accept_connection(void) {
     conn->socket = fd;
     nonblock_socket(conn->socket);
     conn->state = RECV_REQUEST;
+#ifdef PROMLITE_TLS
+    if (promlite_tls_enabled()) {
+        conn->tls = promlite_tls_open(fd);
+        if (conn->tls == NULL) {
+            /* no session: drop the connection */
+            conn->conn_close = 1;
+            LIST_INSERT_HEAD(&connlist, conn, entries);
+            conn->state = DONE;
+            return;
+        }
+    }
+#endif
 
 #ifdef HAVE_INET6
     if (inet6) {
@@ -1493,6 +1573,12 @@ static void log_connection(const struct connection *conn) {
 static void free_connection(struct connection *conn) {
     if (debug) printf("free_connection(%d)\n", conn->socket);
     log_connection(conn);
+#ifdef PROMLITE_TLS
+    if (conn->tls != NULL) {
+        promlite_tls_free(conn->tls); /* sends close_notify if it can */
+        conn->tls = NULL;
+    }
+#endif
     if (conn->socket != -1) xclose(conn->socket);
     if (conn->request != NULL) free(conn->request);
     if (conn->method != NULL) free(conn->method);
@@ -2558,7 +2644,7 @@ static void poll_recv_request(struct connection *conn) {
     ssize_t recvd;
 
     assert(conn->state == RECV_REQUEST);
-    recvd = recv(conn->socket, buf, sizeof(buf), 0);
+    recvd = conn_recv(conn, buf, sizeof(buf));
     if (debug)
         printf("poll_recv_request(%d) got %d bytes\n",
                conn->socket, (int)recvd);
@@ -2615,10 +2701,9 @@ static void poll_send_header(struct connection *conn) {
     assert(conn->state == SEND_HEADER);
     assert(conn->header_length == strlen(conn->header));
 
-    sent = send(conn->socket,
+    sent = conn_send(conn,
                 conn->header + conn->header_sent,
-                conn->header_length - conn->header_sent,
-                0);
+                conn->header_length - conn->header_sent);
     conn->last_active = now;
     if (debug)
         printf("poll_send_header(%d) sent %d bytes\n",
@@ -2644,7 +2729,7 @@ static void poll_send_header(struct connection *conn) {
     /* check if we're done sending header */
     if (conn->header_sent == conn->header_length) {
         if (conn->header_only)
-            conn->state = DONE;
+            conn_finished(conn);
         else {
             conn->state = SEND_REPLY;
             /* go straight on to body, don't go through another iteration of
@@ -2662,8 +2747,19 @@ static void poll_send_header(struct connection *conn) {
  *
  * TODO: send headers with sendfile(), this will result in fewer packets.
  */
-static ssize_t send_from_file(const int s, const int fd,
+static ssize_t send_from_file(struct connection *conn, const int fd,
         off_t ofs, size_t size) {
+    const int s = conn->socket;
+#ifdef PROMLITE_TLS
+    if (conn->tls != NULL) {
+        /* No sendfile() through TLS: read, and hand the plaintext over. */
+        char tbuf[1<<14];
+        size_t tamount = size < sizeof(tbuf) ? size : sizeof(tbuf);
+        ssize_t tread = pread(fd, tbuf, tamount, ofs);
+        if (tread < 1) return -1;
+        return conn_send(conn, tbuf, (size_t)tread);
+    }
+#endif
 #ifdef __FreeBSD__
     off_t sent;
     int ret = sendfile(fd, s, ofs, size, NULL, &sent, 0);
@@ -2728,17 +2824,26 @@ static void poll_send_reply(struct connection *conn)
     if (send_len > max_size_t) send_len = max_size_t;
 
     assert(conn->state == SEND_REPLY);
+#ifdef PROMLITE_TLS
+    if (conn->tls_drain) {
+        int r = promlite_tls_flush(conn->tls);
+        conn->last_active = now;
+        if (r == PL_TLS_WANT_WRITE) { conn->tls_wait = 2; return; }
+        conn->state = DONE; /* sent, or the connection failed */
+        return;
+    }
+#endif
     assert(!conn->header_only);
     if (conn->reply_type == REPLY_GENERATED) {
         assert(conn->reply_length >= conn->reply_sent);
-        sent = send(conn->socket,
+        sent = conn_send(conn,
             conn->reply + conn->reply_start + conn->reply_sent,
-            (size_t)send_len, 0);
+            (size_t)send_len);
     }
     else {
         errno = 0;
         assert(conn->reply_length >= conn->reply_sent);
-        sent = send_from_file(conn->socket, conn->reply_fd,
+        sent = send_from_file(conn, conn->reply_fd,
             conn->reply_start + conn->reply_sent, (size_t)send_len);
         if (debug && (sent < 1))
             printf("send_from_file returned %lld (errno=%d %s)\n",
@@ -2776,7 +2881,7 @@ static void poll_send_reply(struct connection *conn)
 
     /* check if we're done sending */
     if (conn->reply_sent == conn->reply_length)
-        conn->state = DONE;
+        conn_finished(conn);
 }
 
 /* Main loop of the httpd - a select() and then delegation to accept
@@ -2809,12 +2914,20 @@ static void httpd_poll(void) {
             break;
 
         case RECV_REQUEST:
+#ifdef PROMLITE_TLS
+            if (conn->tls_wait == 2) MAX_FD_SET(conn->socket, &send_set);
+            else
+#endif
             MAX_FD_SET(conn->socket, &recv_set);
             bother_with_timeout = 1;
             break;
 
         case SEND_HEADER:
         case SEND_REPLY:
+#ifdef PROMLITE_TLS
+            if (conn->tls_wait == 1) MAX_FD_SET(conn->socket, &recv_set);
+            else
+#endif
             MAX_FD_SET(conn->socket, &send_set);
             bother_with_timeout = 1;
             break;
@@ -2874,15 +2987,18 @@ static void httpd_poll(void) {
         poll_check_timeout(conn);
         switch (conn->state) {
         case RECV_REQUEST:
-            if (FD_ISSET(conn->socket, &recv_set)) poll_recv_request(conn);
+            if (FD_ISSET(conn->socket, &recv_set) ||
+                FD_ISSET(conn->socket, &send_set)) poll_recv_request(conn);
             break;
 
         case SEND_HEADER:
-            if (FD_ISSET(conn->socket, &send_set)) poll_send_header(conn);
+            if (FD_ISSET(conn->socket, &send_set) ||
+                FD_ISSET(conn->socket, &recv_set)) poll_send_header(conn);
             break;
 
         case SEND_REPLY:
-            if (FD_ISSET(conn->socket, &send_set)) poll_send_reply(conn);
+            if (FD_ISSET(conn->socket, &send_set) ||
+                FD_ISSET(conn->socket, &recv_set)) poll_send_reply(conn);
             break;
 
         case DONE:
