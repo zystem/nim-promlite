@@ -51,7 +51,7 @@ it; `-d:promliteNoTls` only leaves it out of the compiled program.
 It is not published to the Nimble directory. From a release tag, in your `.nimble`:
 
 ```nim
-requires "https://github.com/zystem/nim-promlite#v0.3.0"
+requires "https://github.com/zystem/nim-promlite#v0.3.1"
 ```
 
 From a local checkout:
