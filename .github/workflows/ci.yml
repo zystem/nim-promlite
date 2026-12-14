@@ -74,3 +74,20 @@ jobs:
       - name: Show the sanitizer reports
         if: failure()
         run: nim c -r --hints:off --path:src --nimcache:build/nimcache-tools -o:build/check_sanitizer_logs tools/check_sanitizer_logs.nim build/sanitizer-logs
+
+  prometheus:
+    # A real Prometheus (a Docker image) scrapes the HTTPS exporter: trusted and untrusted CA,
+    # plain HTTP to the HTTPS port, mutual TLS with and without a client certificate, a
+    # certificate renewed while it scrapes (`nimble prometheus`, tools/prometheus_check.py).
+    name: scrape with Prometheus
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jiro4989/setup-nim-action@08957181dc5baf5f8446497598f798020a03e66a # v2.5.1
+        with:
+          nim-version: "2.4.0"
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: nimble install -y --depsOnly
+      - run: nimble prometheus
