@@ -43,12 +43,15 @@ framework integration.
 
 ## Install
 
-The package vendors `darkhttpd` and compiles it into the exporter binary.
+The package vendors `darkhttpd` and compiles it into the exporter binary. It needs Nim 2.2.12
+or later and a C compiler. TLS comes from
+[nim-bearssl-tls](https://github.com/zystem/nim-bearssl-tls), which nimble always installs with
+it; `-d:promliteNoTls` only leaves it out of the compiled program.
 
-After the package is published to Nimble:
+It is not published to the Nimble directory. From a release tag, in your `.nimble`:
 
-```bash
-nimble install promlite
+```nim
+requires "https://github.com/zystem/nim-promlite#v0.3.0"
 ```
 
 From a local checkout:
@@ -94,8 +97,6 @@ Content-Type: text/plain; version=0.0.4; charset=utf-8
 Content-Length: <file length>
 ```
 
-`GET /healthz` returns `ok`.
-
 `GET /healthz` returns `ok` from `/data/healthz`.
 
 ## TLS
@@ -120,8 +121,8 @@ Prometheus side: `scheme: https` and `tls_config` with `ca_file` (and `cert_file
 - TLS 1.2 and 1.3, by [nim-bearssl-tls](https://github.com/zystem/nim-bearssl-tls) (BearSSL),
   no OpenSSL. The HTTP server stays the single-threaded darkhttpd loop; the TLS layer is driven
   from it, so there is no extra thread.
-- `start` raises `ValueError`/`TlsError` when a file is missing or not valid; with only one of
-  `tlsCertFile` and `tlsKeyFile`, `newExporter` raises.
+- `start` raises when a file is missing (`IOError`) or not valid (`TlsError`); with only one of
+  `tlsCertFile` and `tlsKeyFile`, `newExporter` raises `ValueError`.
 - **Renewal without a restart**: at most once a second, when a new connection arrives, the
   files' modification times are compared; a changed file builds a new configuration for the
   connections to come. Connections already open keep the old one. If the new files cannot be
@@ -170,7 +171,9 @@ nim c -r --threads:on --path:src examples/basic.nim
 ```
 
 Periodic refresh uses a background thread, so compile exporters that set
-`refreshIntervalSeconds > 0` with `--threads:on`.
+`refreshIntervalSeconds > 0` with `--threads:on`. Compiling without nimble needs
+`--path:` for a checkout of nim-bearssl-tls and one of its nim-bearssl fork (or
+`-d:promliteNoTls`).
 
 ## Vendored HTTP Core
 
@@ -195,3 +198,5 @@ Copyright (c) 2003-2025 Emil Mikulic <emikulic@gmail.com>
 ```bash
 nimble test
 ```
+
+The TLS tests make their certificates with the `openssl` program, which must be on `PATH`.
