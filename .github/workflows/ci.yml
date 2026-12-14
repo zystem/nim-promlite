@@ -67,7 +67,9 @@ jobs:
       # The runner's kernel has vm.mmap_rnd_bits above 28, where an AddressSanitizer binary crashes
       # at start now and then. The runner is thrown away after the job.
       - run: sudo sysctl -w vm.mmap_rnd_bits=28
-      - run: nim c -r --hints:off --path:src --nimcache:build/nimcache-tools -o:build/check_mmap_rnd tools/check_mmap_rnd.nim
+      # /proc/sys/vm/mmap_rnd_bits can be read by root only, so the checker runs under sudo.
+      - run: nim c --hints:off --path:src --nimcache:build/nimcache-tools -o:build/check_mmap_rnd tools/check_mmap_rnd.nim
+      - run: sudo build/check_mmap_rnd
       - run: nimble sanitize
       - name: Show the sanitizer reports
         if: failure()
