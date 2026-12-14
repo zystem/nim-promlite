@@ -56,6 +56,15 @@ proc tlsInit*(f: Files) =
   lastCheck = getTime().toUnix
   active = true
 
+proc tlsShutdown*() =
+  ## Called in the thread of the HTTP server when its loop has ended: lets go of what the
+  ## thread variables hold (a thread's variables are not destroyed when it ends).
+  active = false
+  config = nil
+  files = Files()
+  loaded = default(FileStamp)
+  tried = default(FileStamp)
+
 proc maybeReload() =
   ## At most once a second: when a file changed, build a new configuration for the connections
   ## to come. Connections that exist keep the one they have. A configuration that cannot be

@@ -343,6 +343,10 @@ static uint64_t num_requests = 0, total_in = 0, total_out = 0;
 static int accepting = 1;           /* set to 0 to stop accept()ing */
 static int syslog_enabled = 0;
 volatile int running = 0; /* signal handler sets this to false */
+/* Self-pipe: the signal handler writes to it, so that select() in httpd_poll
+ * wakes up even when no connection is open (select blocks without a timeout
+ * then, and the signal may be delivered to another thread of the process). */
+static int stop_pipe[2] = { -1, -1 };
 
 #define INVALID_UID ((uid_t) -1)
 #define INVALID_GID ((gid_t) -1)
@@ -2906,6 +2910,7 @@ static void httpd_poll(void) {
                                 max_fd = (max_fd<sock) ? sock : max_fd; } \
                                 while (0)
     if (accepting) MAX_FD_SET(sockin, &recv_set);
+    if (stop_pipe[0] != -1) MAX_FD_SET(stop_pipe[0], &recv_set);
 
     LIST_FOREACH_SAFE(conn, &connlist, entries, next) {
         switch (conn->state) {
@@ -2978,6 +2983,13 @@ static void httpd_poll(void) {
 
     /* update time */
     now = time(NULL);
+
+    /* a stop signal: running is already 0, so the loop ends after this pass */
+    if (stop_pipe[0] != -1 && FD_ISSET(stop_pipe[0], &recv_set)) {
+        char drain[16];
+        ssize_t r = read(stop_pipe[0], drain, sizeof(drain));
+        (void)r;
+    }
 
     /* poll connections that select() says need attention */
     if (FD_ISSET(sockin, &recv_set))
@@ -3195,7 +3207,13 @@ static void change_root(void) {
 
 /* Close all sockets and FILEs and exit. */
 static void stop_running(int sig unused) {
+    const int saved_errno = errno;
     running = 0;
+    if (stop_pipe[1] != -1) {
+        ssize_t w = write(stop_pipe[1], "x", 1);
+        (void)w; /* a full pipe means it is already awake */
+    }
+    errno = saved_errno;
 }
 
 /* Execution starts here. */
@@ -3227,6 +3245,11 @@ int main(int argc, char **argv) {
         daemonize_start();
 
     /* signals */
+    running = 1; /* before the handlers: a stop that comes early must stay */
+    if (pipe(stop_pipe) == -1)
+        err(1, "pipe(stop_pipe)");
+    nonblock_socket(stop_pipe[0]);
+    nonblock_socket(stop_pipe[1]);
     if (signal(SIGPIPE, SIG_IGN) == SIG_ERR)
         err(1, "signal(ignore SIGPIPE)");
     if (signal(SIGINT, stop_running) == SIG_ERR)
@@ -3259,13 +3282,16 @@ int main(int argc, char **argv) {
     if (want_daemon) daemonize_finish();
 
     /* main loop */
-    running = 1;
     while (running) httpd_poll();
 
     /* clean exit */
     xclose(sockin);
     if (logfile != NULL) fclose(logfile);
     if (pidfile_name) pidfile_remove();
+
+    xclose(stop_pipe[0]);
+    xclose(stop_pipe[1]);
+    stop_pipe[0] = stop_pipe[1] = -1;
 
     /* close and free connections */
     {
