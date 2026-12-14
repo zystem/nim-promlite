@@ -127,14 +127,17 @@ Prometheus side: `scheme: https` and `tls_config` with `ca_file` (and `cert_file
   files' modification times are compared; a changed file builds a new configuration for the
   connections to come. Connections already open keep the old one. If the new files cannot be
   built (a certificate replaced before its key), a line goes to stderr and the old certificate
-  stays until a file changes again. Symlinked files (a Kubernetes Secret volume) work.
+  stays until a file changes again. The modification time is read through symlinks, as a
+  Kubernetes Secret volume needs (not tried with a real Secret).
 - Plain HTTP on a TLS exporter is refused (the connection is closed).
 - Build with `-d:promliteNoTls` to leave TLS and its dependency out; `tlsCertFile` then raises.
 - Not done: ALPN (HTTP/1.1 only), revocation checks, per-path rules.
 
 Tested by `nimble test` (suite "TLS"): HTTPS answer, untrusted server refused, mutual TLS with
 a right and a wrong client certificate, certificate renewal, an answer of 300 KB in many
-records identical to the file. Not run: other clients (Prometheus itself), arm64, sanitizers.
+records identical to the file. `examples/basic.nim` also compiles with `-d:promliteNoTls` and no nim-bearssl-tls on the
+path (checked on 2026-12-14; the tests were not run in that mode). Not run: other clients
+(Prometheus itself), arm64, sanitizers.
 
 ## Snapshot Model
 
