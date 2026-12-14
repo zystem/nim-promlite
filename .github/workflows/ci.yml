@@ -49,3 +49,28 @@ jobs:
         env:
           PROMLITE_JUNIT_DIR: build/junit-notls
       - run: nim c -r --path:src --nimcache:build/nimcache-tools -o:build/check_junit tools/check_junit.nim build/junit-notls/t_basic.xml
+
+  sanitizers:
+    # The tests under AddressSanitizer, LeakSanitizer and UBSan (`nimble sanitize`). The reports of
+    # the child processes go to files that the job reads (tools/check_sanitizer_logs.nim).
+    name: sanitizers (ASan, LSan, UBSan)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jiro4989/setup-nim-action@08957181dc5baf5f8446497598f798020a03e66a # v2.5.1
+        with:
+          nim-version: "2.4.0"
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: nimble install -y --depsOnly
+      # The runner's kernel has vm.mmap_rnd_bits above 28, where an AddressSanitizer binary crashes
+      # at start now and then. The runner is thrown away after the job.
+      - run: sudo sysctl -w vm.mmap_rnd_bits=28
+      # /proc/sys/vm/mmap_rnd_bits can be read by root only, so the checker runs under sudo.
+      - run: nim c --hints:off --path:src --nimcache:build/nimcache-tools -o:build/check_mmap_rnd tools/check_mmap_rnd.nim
+      - run: sudo build/check_mmap_rnd
+      - run: nimble sanitize
+      - name: Show the sanitizer reports
+        if: failure()
+        run: nim c -r --hints:off --path:src --nimcache:build/nimcache-tools -o:build/check_sanitizer_logs tools/check_sanitizer_logs.nim build/sanitizer-logs

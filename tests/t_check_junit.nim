@@ -1,6 +1,7 @@
-import std/[strutils, unittest]
+import std/[os, strutils, unittest]
 import junit_out
 import ../tools/check_junit
+import ../tools/check_sanitizer_logs
 
 const good = """<?xml version="1.0" encoding="UTF-8"?>
 <testsuites>
@@ -42,5 +43,18 @@ suite "check_junit":
   test "a report of another kind is refused":
     expect ValueError:
       discard summarize("<html></html>")
+
+suite "check_sanitizer_logs":
+  test "sees report files of both sanitizers, with a pid, and nothing else":
+    let dir = getTempDir() / "promlite-sanlogs"
+    removeDir(dir)
+    check reportFiles(dir).len == 0          # no folder: no report
+    createDir(dir)
+    check reportFiles(dir).len == 0          # an empty folder: no report
+    writeFile(dir / "asan.1234", "x")
+    writeFile(dir / "ubsan.55", "x")
+    writeFile(dir / "notes.txt", "x")
+    check reportFiles(dir) == @[dir / "asan.1234", dir / "ubsan.55"]
+    removeDir(dir)
 
 finishJunit(junit)
