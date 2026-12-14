@@ -135,9 +135,10 @@ Prometheus side: `scheme: https` and `tls_config` with `ca_file` (and `cert_file
 
 Tested by `nimble test` (suite "TLS"): HTTPS answer, untrusted server refused, mutual TLS with
 a right and a wrong client certificate, certificate renewal, an answer of 300 KB in many
-records identical to the file. `examples/basic.nim` also compiles with `-d:promliteNoTls` and no nim-bearssl-tls on the
-path (checked on 2026-12-14; the tests were not run in that mode). Not run: other clients
-(Prometheus itself), arm64, sanitizers.
+records identical to the file. The tests also run built with `-d:promliteNoTls` and no
+nim-bearssl-tls on the path (the TLS suite is left out; one test checks that a certificate raises
+`ValueError`; checked on 2026-12-14: 18 tests passed). Not run: other clients (Prometheus itself),
+arm64, sanitizers.
 
 ## Snapshot Model
 
@@ -212,8 +213,9 @@ nimble test
 
 The TLS tests make their certificates with the `openssl` program, which must be on `PATH`.
 
-Each test program also writes its results as JUnit XML: `build/junit/t_basic.xml` and
-`build/junit/t_check_junit.xml` (set `PROMLITE_JUNIT_DIR` to use another folder). After the tests,
+`nimble test` runs the tests twice: with TLS, and built with `-d:promliteNoTls` (TLS suite left
+out). Each test program also writes its results as JUnit XML: `build/junit/t_basic.xml`,
+`build/junit/t_check_junit.xml` and `build/junit-notls/t_basic.xml` (set `PROMLITE_JUNIT_DIR` to use another folder). After the tests,
 `nimble test` runs `tools/check_junit.nim`, which reads those files with an XML parser and fails
 when a file is missing, is not closed, has no test, or holds a failed, errored or skipped test. So
 a test program that stops early with exit code 0 still fails the run. Example output (checked on
@@ -222,6 +224,7 @@ a test program that stops early with exit code 0 still fails the run. Example ou
 ```
 build/junit/t_check_junit.xml: 5 tests, all passed
 build/junit/t_basic.xml: 23 tests, all passed
+build/junit-notls/t_basic.xml: 18 tests, all passed
 ```
 
 Nim does not rebuild the C object when only `src/promlite/vendor/darkhttpd.c` changes (the

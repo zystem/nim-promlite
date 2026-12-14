@@ -33,7 +33,8 @@ jobs:
       - run: nimble test
 
   no-tls:
-    # The build without TLS must not need nim-bearssl-tls on the path.
+    # The build without TLS must not need nim-bearssl-tls on the path: no dependency is installed
+    # here, and the tests run in this build as well (the TLS tests are left out of it).
     name: build with -d:promliteNoTls
     runs-on: ubuntu-24.04
     steps:
@@ -44,4 +45,7 @@ jobs:
         with:
           nim-version: "2.4.0"
           repo-token: ${{ secrets.GITHUB_TOKEN }}
-      - run: nim c --threads:on -d:promliteNoTls --path:src --nimcache:build/nimcache-notls -o:build/basic-notls examples/basic.nim
+      - run: nim c -r --threads:on -d:promliteNoTls --path:src --nimcache:build/nimcache-notls -o:build/t_basic_notls tests/t_basic.nim
+        env:
+          PROMLITE_JUNIT_DIR: build/junit-notls
+      - run: nim c -r --path:src --nimcache:build/nimcache-tools -o:build/check_junit tools/check_junit.nim build/junit-notls/t_basic.xml
