@@ -345,6 +345,22 @@ suite "HTTP serving":
       stopTcpTestServer(process)
       removeDir(dataDir)
 
+  test "stops on SIGTERM while no connection is open":
+    let dataDir = getTempDir() / "promlite-sigterm"
+    removeDir(dataDir)
+    let port = freeTcpPort()
+    let process = startTcpTestServer("plain", port, dataDir)
+    try:
+      discard waitForHttp(port, "/healthz")
+      sleep(200)                  # the connection is closed and the server idles in select
+      process.terminate()
+      check process.waitForExit(5000) == 0
+    finally:
+      if process.running:
+        process.kill()
+      process.close()
+      removeDir(dataDir)
+
   test "serves escaped HELP and labels over darkhttpd":
     let dataDir = getTempDir() / "promlite-http-escape"
     removeDir(dataDir)
@@ -532,6 +548,27 @@ suite "TLS":
       check viaTls.contains("big_metric{index=\"5999\",padding=\"xxxxxxxxxxxxxxxxxxxx\"} 5999\n")
     finally:
       stopTcpTestServer(process)
+      removeDir(dataDir)
+      removeDir(certDir)
+
+  test "stops on SIGTERM while no connection is open, with TLS":
+    let dataDir = getTempDir() / "promlite-tls-sigterm"
+    let certDir = getTempDir() / "promlite-tls-sigterm-certs"
+    removeDir(dataDir)
+    removeDir(certDir)
+    makeCert(certDir, "server")
+    let port = freeTcpPort()
+    let process = startTcpTestServer("plain", port, dataDir,
+      @[certDir / "server.crt", certDir / "server.key"])
+    try:
+      discard waitForTls(port, "/healthz", certDir / "server.crt")
+      sleep(200)
+      process.terminate()
+      check process.waitForExit(5000) == 0
+    finally:
+      if process.running:
+        process.kill()
+      process.close()
       removeDir(dataDir)
       removeDir(certDir)
 

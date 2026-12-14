@@ -347,6 +347,8 @@ when compileOption("threads"):
     ])
     discard darkhttpdMain(12.cint, args)
     deallocCStringArray(args)
+    when not defined(promliteNoTls):
+      tlsShutdown()
 
 proc start*(exporter: Exporter) =
   if exporter.collector.isNil:
@@ -357,10 +359,12 @@ proc start*(exporter: Exporter) =
       discard build(Files(cert: exporter.tlsCertFile, key: exporter.tlsKeyFile,
         clientCa: exporter.tlsClientCaFile))
   exporter.ensureMetricsFile()
+  when compileOption("threads"):
+    # The thread object must outlive the thread: it is declared here, not in the `if` below.
+    var refreshThread: Thread[Exporter]
   if exporter.refreshIntervalSeconds > 0:
     when compileOption("threads"):
-      var thread: Thread[Exporter]
-      createThread(thread, refreshLoop, exporter)
+      createThread(refreshThread, refreshLoop, exporter)
     else:
       raise newException(ValueError, "periodic refresh requires compiling with --threads:on")
   else:
