@@ -167,6 +167,14 @@ memory promptly.
 
 If a refresh fails, the previous successful metrics file stays live.
 
+## Stopping
+
+`SIGTERM` and `SIGINT` stop the HTTP server at once, also when no connection is open; open
+connections are closed, and `run()` (`start()`) returns. Code after `run()` then runs, and the
+process ends when `main` ends (the refresh thread does not keep it alive). Before 0.3.1 an idle
+server left only after its next connection. Tested by `nimble test` ("stops on SIGTERM ...",
+plain and with TLS); a graceful drain of open connections is not done.
+
 ## Examples
 
 ```bash
@@ -203,3 +211,7 @@ nimble test
 ```
 
 The TLS tests make their certificates with the `openssl` program, which must be on `PATH`.
+
+Nim does not rebuild the C object when only `src/promlite/vendor/darkhttpd.c` changes (the
+compiled file is `darkhttpd_promlite.c`, which includes it): delete the `*darkhttpd*` files from
+your `--nimcache` before testing a change there. CI builds from a clean checkout.
