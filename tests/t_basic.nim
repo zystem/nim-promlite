@@ -2,6 +2,7 @@ import std/[math, net, os, osproc, strutils, unittest]
 
 import promlite
 import bearssl_tls
+import junit_out
 
 proc checkWithPromtool(metrics: string): bool =
   if findExe("promtool").len == 0:
@@ -138,6 +139,8 @@ if paramCount() >= 4 and paramStr(1) == "--tcp-test-server":
   runTcpTestServer(paramStr(2), Port(parseInt(paramStr(3))), paramStr(4),
     commandLineParams()[4 .. ^1])
   quit(0)
+
+let junit = startJunit("t_basic")
 
 proc makeCert(dir, name: string) =
   ## Self-signed certificate for 127.0.0.1 (it is its own CA).
@@ -577,3 +580,5 @@ suite "TLS":
       discard newExporter(tlsCertFile = "a.crt")
     expect ValueError:
       discard newExporter(tlsClientCaFile = "ca.crt")
+
+finishJunit(junit)
