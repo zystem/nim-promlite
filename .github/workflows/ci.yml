@@ -35,7 +35,7 @@ jobs:
   no-tls:
     # The build without TLS must not need nim-bearssl-tls on the path: no dependency is installed
     # here, and the tests run in this build as well (the TLS tests are left out of it).
-    name: build with -d:promliteNoTls
+    name: tests with -d:promliteNoTls
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
