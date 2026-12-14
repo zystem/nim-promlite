@@ -212,6 +212,18 @@ nimble test
 
 The TLS tests make their certificates with the `openssl` program, which must be on `PATH`.
 
+Each test program also writes its results as JUnit XML: `build/junit/t_basic.xml` and
+`build/junit/t_check_junit.xml` (set `PROMLITE_JUNIT_DIR` to use another folder). After the tests,
+`nimble test` runs `tools/check_junit.nim`, which reads those files with an XML parser and fails
+when a file is missing, is not closed, has no test, or holds a failed, errored or skipped test. So
+a test program that stops early with exit code 0 still fails the run. Example output (checked on
+2026-12-14):
+
+```
+build/junit/t_check_junit.xml: 5 tests, all passed
+build/junit/t_basic.xml: 23 tests, all passed
+```
+
 Nim does not rebuild the C object when only `src/promlite/vendor/darkhttpd.c` changes (the
 compiled file is `darkhttpd_promlite.c`, which includes it): delete the `*darkhttpd*` files from
 your `--nimcache` before testing a change there. CI builds from a clean checkout.

@@ -12,3 +12,4 @@ devel/test.out.stderr
 devel/test_make_safe_uri
 devel/test_password_equal
 devel/tmp.httpd.tests
+tests/t_check_junit
