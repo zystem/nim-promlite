@@ -2,7 +2,7 @@
 ## Usage: check_junit FILE...   (exit 0 only when every file is closed, has tests,
 ## and has no failure, error or skipped test)
 
-import std/[os, strutils, xmltree, xmlparser]
+import std/[xmltree, xmlparser]
 
 type Summary* = object
   tests*, failures*, errors*, skipped*: int
@@ -26,6 +26,7 @@ proc problems*(s: Summary): seq[string] =
   if s.skipped > 0: result.add($s.skipped & " skipped (a test is never skipped)")
 
 when isMainModule:
+  import std/[os, strutils]
   if paramCount() == 0:
     stderr.writeLine "usage: check_junit FILE..."
     quit(2)

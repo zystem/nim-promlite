@@ -12,7 +12,12 @@ requires "nim >= 2.2.12",
 task test, "Run tests":
   # Each test program writes JUnit XML to build/junit; the checker reads it afterwards. A report
   # that is missing or not closed fails the run, even when the test program exited with 0.
+  # The tests run twice: with TLS, and built with -d:promliteNoTls (build/junit-notls).
   rmDir "build/junit"
+  rmDir "build/junit-notls"
   exec "nim c -r --threads:on --path:src --nimcache:build/nimcache tests/t_check_junit.nim"
-  exec "nim c -r --threads:on --path:src --nimcache:build/nimcache tests/t_basic.nim"
-  exec "nim c -r --path:src --nimcache:build/nimcache-tools -o:build/check_junit tools/check_junit.nim build/junit/t_check_junit.xml build/junit/t_basic.xml"
+  exec "nim c -r --threads:on --path:src --nimcache:build/nimcache -o:build/t_basic tests/t_basic.nim"
+  putEnv "PROMLITE_JUNIT_DIR", "build/junit-notls"
+  exec "nim c -r --threads:on -d:promliteNoTls --path:src --nimcache:build/nimcache-notls-t -o:build/t_basic_notls tests/t_basic.nim"
+  delEnv "PROMLITE_JUNIT_DIR"
+  exec "nim c -r --path:src --nimcache:build/nimcache-tools -o:build/check_junit tools/check_junit.nim build/junit/t_check_junit.xml build/junit/t_basic.xml build/junit-notls/t_basic.xml"
