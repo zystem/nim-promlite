@@ -137,8 +137,9 @@ Tested by `nimble test` (suite "TLS"): HTTPS answer, untrusted server refused, m
 a right and a wrong client certificate, certificate renewal, an answer of 300 KB in many
 records identical to the file. The tests also run built with `-d:promliteNoTls` and no
 nim-bearssl-tls on the path (the TLS suite is left out; one test checks that a certificate raises
-`ValueError`; checked on 2026-12-14: 18 tests passed). Not run: other clients (Prometheus itself),
-arm64, sanitizers.
+`ValueError`; checked on 2026-12-14: 18 tests passed). The tests also run under AddressSanitizer,
+LeakSanitizer and UBSan (`nimble sanitize`, and a CI job): 23 tests passed, no report (checked
+on 2026-12-14, locally). Not run: other clients (Prometheus itself), arm64.
 
 ## Snapshot Model
 
@@ -214,7 +215,8 @@ nimble test
 The TLS tests make their certificates with the `openssl` program, which must be on `PATH`.
 
 `nimble test` runs the tests twice: with TLS, and built with `-d:promliteNoTls` (TLS suite left
-out). Each test program also writes its results as JUnit XML: `build/junit/t_basic.xml`,
+out).
+Each test program also writes its results as JUnit XML: `build/junit/t_basic.xml`,
 `build/junit/t_check_junit.xml` and `build/junit-notls/t_basic.xml` (set `PROMLITE_JUNIT_DIR` to use another folder). After the tests,
 `nimble test` runs `tools/check_junit.nim`, which reads those files with an XML parser and fails
 when a file is missing, is not closed, has no test, or holds a failed, errored or skipped test. So
@@ -222,10 +224,17 @@ a test program that stops early with exit code 0 still fails the run. Example ou
 2026-12-14):
 
 ```
-build/junit/t_check_junit.xml: 5 tests, all passed
+build/junit/t_check_junit.xml: 6 tests, all passed
 build/junit/t_basic.xml: 23 tests, all passed
 build/junit-notls/t_basic.xml: 18 tests, all passed
 ```
+
+`nimble sanitize` builds `tests/t_basic.nim` with `-fsanitize=address,undefined` and runs it. The
+test servers that the tests start are children whose exit code and stderr the tests do not read, so
+the sanitizers write their reports to `build/sanitizer-logs`, and `tools/check_sanitizer_logs.nim`
+fails the run when a report file is there. On a machine where `vm.mmap_rnd_bits` is above 28 an
+AddressSanitizer binary built with an old libasan crashes at start now and then: set it to 28 as
+root (`tools/check_mmap_rnd.nim` checks it; the CI job sets it on its own runner).
 
 Nim does not rebuild the C object when only `src/promlite/vendor/darkhttpd.c` changes (the
 compiled file is `darkhttpd_promlite.c`, which includes it): delete the `*darkhttpd*` files from

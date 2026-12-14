@@ -21,3 +21,19 @@ task test, "Run tests":
   exec "nim c -r --threads:on -d:promliteNoTls --path:src --nimcache:build/nimcache-notls-t -o:build/t_basic_notls tests/t_basic.nim"
   delEnv "PROMLITE_JUNIT_DIR"
   exec "nim c -r --path:src --nimcache:build/nimcache-tools -o:build/check_junit tools/check_junit.nim build/junit/t_check_junit.xml build/junit/t_basic.xml build/junit-notls/t_basic.xml"
+
+task sanitize, "Run the tests under AddressSanitizer, LeakSanitizer and UBSan":
+  # Reports of the child processes (test servers) go to files in build/sanitizer-logs, because
+  # the tests do not read the stderr or the exit code of every child. Every check below must pass.
+  rmDir "build/junit-asan"
+  rmDir "build/sanitizer-logs"
+  mkDir "build/sanitizer-logs"
+  putEnv "ASAN_OPTIONS", "log_path=build/sanitizer-logs/asan"
+  putEnv "UBSAN_OPTIONS", "print_stacktrace=1:log_path=build/sanitizer-logs/ubsan"
+  putEnv "PROMLITE_JUNIT_DIR", "build/junit-asan"
+  exec "nim c -r --hints:off --threads:on -d:useMalloc --debugger:native --passC:-fsanitize=address,undefined --passL:-fsanitize=address,undefined --passC:-fno-sanitize-recover=undefined --path:src --nimcache:build/nimcache-asan -o:build/t_basic_asan tests/t_basic.nim"
+  delEnv "ASAN_OPTIONS"
+  delEnv "UBSAN_OPTIONS"
+  delEnv "PROMLITE_JUNIT_DIR"
+  exec "nim c -r --hints:off --path:src --nimcache:build/nimcache-tools -o:build/check_sanitizer_logs tools/check_sanitizer_logs.nim build/sanitizer-logs"
+  exec "nim c -r --hints:off --path:src --nimcache:build/nimcache-tools -o:build/check_junit tools/check_junit.nim build/junit-asan/t_basic.xml"
