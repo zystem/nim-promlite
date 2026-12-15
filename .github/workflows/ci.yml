@@ -48,7 +48,9 @@ jobs:
       - run: nim c -r --threads:on -d:promliteNoTls --path:src --nimcache:build/nimcache-notls -o:build/t_basic_notls tests/t_basic.nim
         env:
           PROMLITE_JUNIT_DIR: build/junit-notls
-      - run: nim c -r --path:src --nimcache:build/nimcache-tools -o:build/check_junit tools/check_junit.nim build/junit-notls/t_basic.xml
+      # `if: always()`: when the tests fail, the report says which test and why (the console has none)
+      - if: always()
+        run: nim c -r --path:src --nimcache:build/nimcache-tools -o:build/check_junit tools/check_junit.nim build/junit-notls/t_basic.xml
 
   sanitizers:
     # The tests under AddressSanitizer, LeakSanitizer and UBSan (`nimble sanitize`). The reports of

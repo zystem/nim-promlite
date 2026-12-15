@@ -6,6 +6,7 @@ import std/[xmltree, xmlparser]
 
 type Summary* = object
   tests*, failures*, errors*, skipped*: int
+  details*: seq[string]   ## "suite / test: message" of every failed or errored test case
 
 proc summarize*(xml: string): Summary =
   ## Raises XmlError / ValueError when the text is not a complete report.
@@ -15,8 +16,12 @@ proc summarize*(xml: string): Summary =
   for suite in root.findAll("testsuite"):
     for tc in suite.findAll("testcase"):
       inc result.tests
-      if tc.child("failure") != nil: inc result.failures
-      if tc.child("error") != nil: inc result.errors
+      for kind in ["failure", "error"]:
+        let e = tc.child(kind)
+        if e != nil:
+          if kind == "failure": inc result.failures else: inc result.errors
+          let msg = if e.attr("message").len > 0: e.attr("message") else: e.innerText
+          result.details.add(suite.attr("name") & " / " & tc.attr("name") & ": " & msg)
       if tc.child("skipped") != nil: inc result.skipped
 
 proc problems*(s: Summary): seq[string] =
@@ -45,4 +50,6 @@ when isMainModule:
     else:
       bad = true
       echo path, ": ", found.join("; ")
+      for d in s.details:
+        echo "  ", d
   quit(if bad: 1 else: 0)
