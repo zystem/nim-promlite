@@ -28,6 +28,7 @@ suite "check_junit":
     let s = summarize(xml)
     check s.failures == 1
     check problems(s) == @["1 failed"]
+    check s.details == @["a / x: m"]
     let e = summarize("<testsuites><testsuite name=\"a\"><testcase name=\"x\"><error/></testcase></testsuite></testsuites>")
     check problems(e) == @["1 with an error"]
     let k = summarize("<testsuites><testsuite name=\"a\"><testcase name=\"x\"><skipped/></testcase></testsuite></testsuites>")

@@ -1,0 +1,41 @@
+# Contributing
+
+Thank you for helping. `promlite` is a small library; changes are made through GitHub.
+
+## Report a bug or ask for a feature
+
+Open an [issue](https://github.com/zystem/nim-promlite/issues/new/choose). For a bug, give the
+`promlite` version, the Nim version, what you did, what happened and what you expected. For a
+vulnerability, do not open an issue: see [SECURITY.md](SECURITY.md).
+
+## Change the code
+
+1. Fork the repository and make a branch from `main`.
+2. Make the change and run `nimble test` (see "Tests" in the [README](README.md)).
+3. Open a pull request against `main`. Say what changed and what you ran.
+
+## What a change needs
+
+- **Tests.** New or changed behaviour comes with a test in `tests/` in the same pull request (the
+  policy of the project: major new functionality is added with an automated test). A fixed bug
+  comes with a test that failed before the fix.
+- **Checks pass.** The pull request must pass the required checks of `main`: tests on Nim 2.2.12
+  and 2.4.0, tests built with `-d:promliteNoTls`, the run under AddressSanitizer, LeakSanitizer
+  and UBSan (`nimble sanitize`), and the scrape with a real Prometheus (`nimble prometheus`).
+  Test results are JUnit XML, read by `tools/check_junit.nim`.
+- **Documentation.** A new setting, flag, error or behaviour gets its line in the README in the
+  same pull request, and the README must not claim what the code does not do. Say what was run
+  and what was not.
+- **Scripts.** Helper scripts are written in Python or Nim, not in shell.
+- **No new warnings.** The code builds without warnings from the Nim compiler. The vendored C code
+  in `src/promlite/vendor/` is built with the sanitizers in CI.
+- **Style.** Follow `.editorconfig` and the style of the code around the change.
+
+## License
+
+By contributing you agree that your change is released under the license of the project (MIT; the
+vendored darkhttpd code under ISC, see [COPYING](COPYING)).
+
+## Conduct
+
+See [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
