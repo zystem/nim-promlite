@@ -139,7 +139,8 @@ records identical to the file. The tests also run built with `-d:promliteNoTls` 
 nim-bearssl-tls on the path (the TLS suite is left out; one test checks that a certificate raises
 `ValueError`; checked on 2026-12-14: 18 tests passed). The tests also run under AddressSanitizer,
 LeakSanitizer and UBSan (`nimble sanitize`, and a CI job): 23 tests passed, no report (checked
-on 2026-12-14, locally). Not run: other clients (Prometheus itself), arm64.
+on 2026-12-14, locally). A real Prometheus 2.51.0 (the Docker image `prom/prometheus`) scrapes the exporter over HTTPS in
+`nimble prometheus` and a CI job; see Tests. Not run: arm64.
 
 ## Snapshot Model
 
@@ -235,6 +236,17 @@ the sanitizers write their reports to `build/sanitizer-logs`, and `tools/check_s
 fails the run when a report file is there. On a machine where `vm.mmap_rnd_bits` is above 28 an
 AddressSanitizer binary built with an old libasan crashes at start now and then: set it to 28 as
 root (`tools/check_mmap_rnd.nim` checks it; the CI job sets it on its own runner).
+
+`nimble prometheus` (needs Docker, `openssl` and `python3`) starts the exporter with test
+certificates and a real Prometheus 2.51.0 (the image `prom/prometheus`, pinned by digest, with
+`--network host`), and reads the target's state and query results from Prometheus' own HTTP API
+(`tools/prometheus_check.py`; results in `build/junit-prometheus/prometheus.xml`). Checked on
+2026-12-14, 7 scenarios passed: scrape over HTTPS with the right CA (`up`, and `tcp_metric` is 3);
+an answer of 6000 samples (300 KB, `count(big_metric)` is 6000); a wrong CA is refused (`x509:
+certificate signed by unknown authority`); plain HTTP to the HTTPS port fails (`malformed HTTP
+response`); mutual TLS works with a client certificate and is refused without one (`remote error:
+tls: certificate required`); a certificate renewed while Prometheus scrapes is served to new
+connections and the target stays `up`.
 
 Nim does not rebuild the C object when only `src/promlite/vendor/darkhttpd.c` changes (the
 compiled file is `darkhttpd_promlite.c`, which includes it): delete the `*darkhttpd*` files from

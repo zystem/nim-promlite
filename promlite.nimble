@@ -37,3 +37,9 @@ task sanitize, "Run the tests under AddressSanitizer, LeakSanitizer and UBSan":
   delEnv "PROMLITE_JUNIT_DIR"
   exec "nim c -r --hints:off --path:src --nimcache:build/nimcache-tools -o:build/check_sanitizer_logs tools/check_sanitizer_logs.nim build/sanitizer-logs"
   exec "nim c -r --hints:off --path:src --nimcache:build/nimcache-tools -o:build/check_junit tools/check_junit.nim build/junit-asan/t_basic.xml"
+
+task prometheus, "Scrape an HTTPS exporter with a real Prometheus (needs Docker, openssl, python3)":
+  rmDir "build/junit-prometheus"
+  exec "nim c --hints:off --threads:on --path:src --nimcache:build/nimcache -o:build/t_basic tests/t_basic.nim"
+  exec "python3 -I tools/prometheus_check.py build/t_basic build/junit-prometheus/prometheus.xml"
+  exec "nim c -r --hints:off --path:src --nimcache:build/nimcache-tools -o:build/check_junit tools/check_junit.nim build/junit-prometheus/prometheus.xml"
