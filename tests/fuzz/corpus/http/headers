@@ -1,0 +1,5 @@
+GET /metrics HTTP/1.1
+User-Agent: x
+Referer: y
+Authorization: Basic eDp5
+
