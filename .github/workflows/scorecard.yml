@@ -30,6 +30,18 @@ jobs:
           results_file: results.sarif
           results_format: sarif
           publish_results: true
+      # The SARIF file lists only the checks below 10. The JSON file holds every check with its
+      # score and reason; it is kept as an artifact and is not published a second time.
+      - uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
+        with:
+          results_file: results.json
+          results_format: json
+          publish_results: false
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scorecard-results
+          path: results.json
+          retention-days: 90
       - uses: github/codeql-action/upload-sarif@faf3e3d1797bc5b1e86869552ce4a683cbc8d678 # v4.39.7
         with:
           sarif_file: results.sarif
