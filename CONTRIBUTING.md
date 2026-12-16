@@ -34,7 +34,7 @@ vulnerability, do not open an issue: see [SECURITY.md](SECURITY.md).
 ## License
 
 By contributing you agree that your change is released under the license of the project (MIT; the
-vendored darkhttpd code under ISC, see [COPYING](COPYING)).
+vendored darkhttpd code under ISC, see [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES)).
 
 ## Conduct
 
