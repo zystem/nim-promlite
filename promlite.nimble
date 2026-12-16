@@ -4,7 +4,7 @@ description   = "Snapshot-oriented library for small long-running Prometheus exp
 license       = "MIT"
 srcDir        = "src"
 skipDirs      = @["tests", "examples"]
-installFiles  = @["COPYING"]
+installFiles  = @["LICENSE", "THIRD_PARTY_LICENSES"]
 
 requires "nim >= 2.2.12",
          "https://github.com/zystem/nim-bearssl-tls#v0.1.3"

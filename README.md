@@ -205,7 +205,8 @@ The public package API intentionally does not expose darkhttpd concepts.
 
 ## License
 
-`promlite` is distributed under the MIT license.
+`promlite` is distributed under the MIT license: see [LICENSE](LICENSE). The licenses of the
+third-party code are in [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES).
 
 The vendored darkhttpd-derived C code under `src/promlite/vendor/` is
 distributed under the ISC license:
