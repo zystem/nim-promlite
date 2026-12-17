@@ -1,5 +1,8 @@
 # promlite
 
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18189/badge)](https://www.bestpractices.dev/projects/18189)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/zystem/nim-promlite/badge)](https://scorecard.dev/viewer/?uri=github.com/zystem/nim-promlite)
+
 `promlite` is a small snapshot-oriented Nim package for writing lightweight
 Prometheus exporters. It is designed primarily for long-running exporters that
 collect metrics from external systems, transform them, and publish the latest
