@@ -1,0 +1,36 @@
+name: CodeQL
+
+# Static analysis of the C code of the project: the vendored darkhttpd core
+# (src/promlite/vendor/). CodeQL has no support for Nim, so the Nim code is covered by the
+# compiler warnings and by the sanitizer and fuzz runs of ci.yml and cflite_*.yml.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "21 5 * * 2"
+
+permissions: read-all
+
+jobs:
+  analyze:
+    name: CodeQL (C)
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write # upload the results to code scanning
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@faf3e3d1797bc5b1e86869552ce4a683cbc8d678 # v4.39.7
+        with:
+          languages: c-cpp
+          build-mode: manual
+      - name: Compile the C core
+        run: gcc -c -Wall -o "${RUNNER_TEMP}/darkhttpd.o" src/promlite/vendor/darkhttpd_promlite.c
+      - uses: github/codeql-action/analyze@faf3e3d1797bc5b1e86869552ce4a683cbc8d678 # v4.39.7
+        with:
+          category: /language:c-cpp
