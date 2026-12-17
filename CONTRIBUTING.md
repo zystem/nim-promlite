@@ -29,7 +29,12 @@ vulnerability, do not open an issue: see [SECURITY.md](SECURITY.md).
 - **Scripts.** Helper scripts are written in Python or Nim, not in shell.
 - **No new warnings.** The code builds without warnings from the Nim compiler. The vendored C code
   in `src/promlite/vendor/` is built with the sanitizers in CI.
-- **Style.** Follow `.editorconfig` and the style of the code around the change.
+- **Style.** Nim code follows the [Nim style guide (NEP-1)](https://nim-lang.org/docs/nep1.html) and `.editorconfig`; C code follows the style of the file around the change. A tool does not check it yet: a reviewer asks for it.
+
+## More
+
+How the project is run: [GOVERNANCE.md](GOVERNANCE.md). Rules for access, secrets, dependencies and
+static analysis: [docs/POLICIES.md](docs/POLICIES.md).
 
 ## License
 

@@ -29,3 +29,6 @@ expected. A short test program or a request that shows it helps most.
 `promlite` is a library for small exporters: the HTTP server (a vendored copy of darkhttpd), the
 optional TLS layer (`nim-bearssl-tls`, BearSSL) and the metrics builder. A fault in a dependency
 is reported to that project too.
+
+What a user can and cannot expect, the attack surface and the threats that were looked at:
+[docs/SECURITY-MODEL.md](docs/SECURITY-MODEL.md).
