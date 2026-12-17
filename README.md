@@ -203,6 +203,7 @@ The public package API intentionally does not expose darkhttpd concepts.
 
 - [CONTRIBUTING.md](CONTRIBUTING.md): how to report a bug, change the code, and what a change needs.
 - [SECURITY.md](SECURITY.md): supported versions and how to report a vulnerability in private.
+- [docs/](docs/README.md): architecture, security model, policies and roadmap; [GOVERNANCE.md](GOVERNANCE.md): roles and decisions.
 - [CHANGELOG.md](CHANGELOG.md): what each release changed.
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
