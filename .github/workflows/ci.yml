@@ -52,6 +52,17 @@ jobs:
       - if: always()
         run: nim c -r --path:src --nimcache:build/nimcache-tools -o:build/check_junit tools/check_junit.nim build/junit-notls/t_basic.xml
 
+  release-files:
+    # The files of a release (tools/release.py): the same commit gives the same bytes twice, the
+    # archive and the SBOM hold what they should. The result is JUnit XML, read again afterwards.
+    name: release files are repeatable
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -I tools/release.py check --rev HEAD --junit "${RUNNER_TEMP}/junit-release/release.xml"
+
   sanitizers:
     # The tests under AddressSanitizer, LeakSanitizer and UBSan (`nimble sanitize`). The reports of
     # the child processes go to files that the job reads (tools/check_sanitizer_logs.nim).
