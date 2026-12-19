@@ -28,7 +28,6 @@ jobs:
       attestations: write # store the attestations
     env:
       TAG: ${{ inputs.tag || github.ref_name }}
-      OUT: ${{ runner.temp }}/release
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -39,9 +38,9 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       # The first step after the checkout: it refuses a tree that is not clean, and writes
-      # outside the tree ($OUT), so the tree stays clean.
+      # outside the tree (RUNNER_TEMP), so the tree stays clean.
       - id: build
-        run: python3 -I tools/release.py build --rev "refs/tags/${TAG}" --tag "${TAG}" --out "${OUT}"
+        run: python3 -I tools/release.py build --rev "refs/tags/${TAG}" --tag "${TAG}" --out "${RUNNER_TEMP}/release"
       - id: provenance
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
@@ -51,8 +50,8 @@ jobs:
         with:
           subject-path: ${{ runner.temp }}/release/promlite-*.tar.gz
           sbom-path: ${{ runner.temp }}/release/${{ steps.build.outputs.sbom }}
-      - run: python3 -I tools/release.py publish --tag "${TAG}" --dir "${OUT}" --provenance "${PROVENANCE}" --sbom-bundle "${SBOM_BUNDLE}"
+      - run: python3 -I tools/release.py publish --tag "${TAG}" --dir "${RUNNER_TEMP}/release" --provenance "${PROVENANCE}" --sbom-bundle "${SBOM_BUNDLE}"
         env:
           PROVENANCE: ${{ steps.provenance.outputs.bundle-path }}
           SBOM_BUNDLE: ${{ steps.sbom.outputs.bundle-path }}
-      - run: python3 -I tools/release.py verify --tag "${TAG}" --dir "${OUT}" --repo "${{ github.repository }}"
+      - run: python3 -I tools/release.py verify --tag "${TAG}" --dir "${RUNNER_TEMP}/release" --repo "${{ github.repository }}"
