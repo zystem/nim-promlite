@@ -5,7 +5,7 @@ can change, and the changes are made in this file.
 
 ## Intends to do
 
-- **Signed releases.** Done in the workflow, not run yet: the source archive and an SBOM, with
+- **Signed releases.** Done and run once by hand for v0.3.1 (2026-12-19; not yet from a pushed tag): the source archive and an SBOM, with
   signed build provenance (GitHub artifact attestations) and the verify page
   [VERIFY.md](VERIFY.md). Not done: **signed tags** (needs the maintainer's key) and a
   provenance of SLSA Build L3 (a reusable workflow that the project's own steps cannot change).
