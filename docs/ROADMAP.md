@@ -5,9 +5,10 @@ can change, and the changes are made in this file.
 
 ## Intends to do
 
-- **Signed releases.** Release files with a signed build provenance (GitHub artifact
-  attestations), a software bill of materials, signed tags, and a page that says how to verify
-  them. Not done.
+- **Signed releases.** Done in the workflow, not run yet: the source archive and an SBOM, with
+  signed build provenance (GitHub artifact attestations) and the verify page
+  [VERIFY.md](VERIFY.md). Not done: **signed tags** (needs the maintainer's key) and a
+  provenance of SLSA Build L3 (a reusable workflow that the project's own steps cannot change).
 - **Move to an organization** with two owners, so that the project can go on without one person.
   Not done.
 - **Keep dependencies watched.** A dependency-update tool on the repository (Renovate is

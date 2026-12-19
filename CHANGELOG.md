@@ -5,6 +5,16 @@ same notes. Dates are the dates of the tagged commits.
 
 No release so far fixed a vulnerability that had a CVE or a similar identifier.
 
+## Unreleased
+
+### Added
+
+- Release files made by a workflow: the source archive, a CycloneDX SBOM, SHA-256 sums and signed
+  build provenance (GitHub artifact attestations, SLSA Build L2). How to verify them:
+  `docs/VERIFY.md`. Not run yet.
+- A CI job (`release files are repeatable`) that builds the release files twice from one commit
+  and compares the bytes.
+
 ## 0.3.1 — 2026-12-14
 
 ### Fixed
