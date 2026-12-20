@@ -7,6 +7,10 @@ No release so far fixed a vulnerability that had a CVE or a similar identifier.
 
 ## Unreleased
 
+### Added
+- The Developer Certificate of Origin: `DCO.md`, and the workflow `dco.yml` (the shared workflow of
+  zystem/ci) that fails a pull request with a commit that has no `Signed-off-by:` line.
+
 ### Changed
 - Fuzzing has one entry point, `tools/fuzz.py` (`--seconds`, `--corpus`, `--crashes`, `--junit`):
   it builds the targets with clang and libFuzzer, replays the corpus and the saved crashes, fuzzes,
