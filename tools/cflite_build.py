@@ -9,8 +9,19 @@ import shlex
 import subprocess
 import sys
 import zipfile
+import importlib.util
 
-TARGETS = {"http_request_fuzz": "http"}  # target name -> corpus directory
+
+def load_targets():
+    """The list of targets is in tools/fuzz.py (the one entry point), and only there."""
+    path = pathlib.Path(__file__).resolve().parent / "fuzz.py"
+    spec = importlib.util.spec_from_file_location("promlite_fuzz", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.TARGETS  # target name -> corpus directory
+
+
+TARGETS = load_targets()
 
 
 def need(name):
