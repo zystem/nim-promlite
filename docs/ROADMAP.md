@@ -5,10 +5,9 @@ can change, and the changes are made in this file.
 
 ## Intends to do
 
-- **Signed releases.** Done and run once by hand for v0.3.1 (2026-12-19; not yet from a pushed tag): the source archive and an SBOM, with
-  signed build provenance (GitHub artifact attestations) and the verify page
-  [VERIFY.md](VERIFY.md). Not done: **signed tags** (needs the maintainer's key) and a
-  provenance of SLSA Build L3 (a reusable workflow that the project's own steps cannot change).
+- **Signed tags.** A release is a tag signed with the maintainer's SSH key, and nothing else
+  (a library has no file to attest); how to check it: [VERIFY.md](VERIFY.md). The first signed
+  tag is `v0.3.2`. Not done: tags signed by a second maintainer, and a signed commit history.
 - **Move to an organization** with two owners, so that the project can go on without one person.
   Not done.
 - **Keep dependencies watched.** A dependency-update tool on the repository (Renovate is

@@ -9,19 +9,15 @@ No release so far fixed a vulnerability that had a CVE or a similar identifier.
 
 ## 0.3.2 — 2026-12-20
 
-No change in the library code: `src/` is the same as in 0.3.1. This version adds the release files
-and is the first with a **signed tag**.
+No change in the library code: `src/` is the same as in 0.3.1. This version is the first with a
+**signed tag**: the release is the tag, signed with an SSH key (ED25519,
+`SHA256:lW4afK66UsIcTD4xXiwz2vutEsLvEYqYk+pTx+MuPHo`); how to check it: `docs/VERIFY.md`. Earlier
+tags are not signed and are not changed. A release has no files: no archive, SBOM or attestation
+(a library is used from source). The files that were added once to `v0.3.1` stay there.
 
-### Added
-
-- Release files made by a workflow: the source archive, a CycloneDX SBOM, SHA-256 sums and signed
-  build provenance (GitHub artifact attestations, SLSA Build L2). How to verify them:
-  `docs/VERIFY.md`. Run once by hand for v0.3.1 on 2026-12-19 (files added to that release);
-  v0.3.2 is the first release made by pushing a tag.
-- The tag `v0.3.2` is signed with an SSH key (ED25519, `SHA256:lW4afK66UsIcTD4xXiwz2vutEsLvEYqYk+pTx+MuPHo`).
-  Earlier tags are not signed and are not changed.
-- A CI job (`release files are repeatable`) that builds the release files twice from one commit
-  and compares the bytes.
+### Changed
+- The workflow and the tool that made release files are removed; they were in the repository for
+  a few days and made files for `v0.3.1` only.
 
 ## 0.3.1 — 2026-12-14
 
