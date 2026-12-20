@@ -1,8 +1,7 @@
 name: Scorecard
 
-# OpenSSF Scorecard reads the real state of the repository (workflows, settings, releases).
-# The result is published to the public Scorecard API (publish_results) and uploaded as SARIF
-# to code scanning. The action is pinned by commit hash.
+# OpenSSF Scorecard of this repository, published for the badge and uploaded as SARIF to code
+# scanning. The check is the shared workflow of zystem/ci (pinned by commit hash).
 on:
   push:
     branches: [main]
@@ -13,36 +12,10 @@ on:
 permissions: read-all
 
 jobs:
-  analysis:
-    name: Scorecard analysis
-    runs-on: ubuntu-latest
+  scorecard:
     permissions:
-      security-events: write # upload the SARIF file to code scanning
-      id-token: write # publish the result and get the badge
+      security-events: write # the SARIF to code scanning
+      id-token: write # publish the result
       contents: read
       actions: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
-        with:
-          results_file: results.sarif
-          results_format: sarif
-          publish_results: true
-          fail_on_publish_error: true # a rejected result must show as a failed run
-      # The SARIF file lists only the checks below 10. The JSON file holds every check with its
-      # score and reason; it is kept as an artifact and is not published a second time.
-      - uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
-        with:
-          results_file: results.json
-          results_format: json
-          publish_results: false
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: scorecard-results
-          path: results.json
-          retention-days: 90
-      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
-        with:
-          sarif_file: results.sarif
+    uses: zystem/ci/.github/workflows/scorecard.yml@cb5dca8982178801a4f1a679f706a5150badbf60 # v0.1.1

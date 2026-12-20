@@ -8,12 +8,20 @@ No release so far fixed a vulnerability that had a CVE or a similar identifier.
 ## Unreleased
 
 ### Added
+- `.github/workflows/release.yml` and `docs/allowed_signers`: on a pushed tag `vX.Y.Z` the shared
+  workflow of zystem/ci checks that the tag is annotated, signed with the key in
+  `docs/allowed_signers` and on `main`, then makes a GitHub release with the CHANGELOG notes and no
+  files. Not run: the first real run is the next tag.
 - CI on arm64: the job `tests (arm64)` runs `nimble test` on `ubuntu-24.04-arm` with Nim 2.4.0 from
   `tools/install_nim_arm64.py` (nim-lang.org has no arm64 binary). It is not a required check yet.
 - The Developer Certificate of Origin: `DCO.md`, and the workflow `dco.yml` (the shared workflow of
   zystem/ci) that fails a pull request with a commit that has no `Signed-off-by:` line.
 
 ### Changed
+- Scorecard, the short fuzz run of a pull request (`fuzz_pr.yml`, was `cflite_pr.yml`) and the
+  DCO check call the shared workflows of zystem/ci v0.1.1, pinned by commit hash. The job names
+  of the fuzz run are now one: `fuzz / tools/fuzz.py` (both sanitizers; were `fuzz (address)` and
+  `fuzz (undefined)`). The Scorecard run no longer keeps the JSON file of all checks as an artifact.
 - Fuzzing has one entry point, `tools/fuzz.py` (`--seconds`, `--corpus`, `--crashes`, `--junit`):
   it builds the targets with clang and libFuzzer, replays the corpus and the saved crashes, fuzzes,
   merges the corpus and writes a JUnit file. The pull request job calls it (it was the
