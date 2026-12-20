@@ -36,5 +36,5 @@ What a user can and cannot expect, the attack surface and the threats that were 
 ## Check a release
 
 A release is a tag signed with the maintainer's SSH key (ED25519,
-`SHA256:lW4afK66UsIcTD4xXiwz2vutEsLvEYqYk+pTx+MuPHo`), starting with `v0.3.2` (checked on 2026-12-20; the output is in
+`SHA256:lW4afK66UsIcTD4xXiwz2vutEsLvEYqYk+pTx+MuPHo`), starting with `v0.3.2` (`v0.3.2` and `v0.3.3` checked on 2026-12-20; the output is in
 [docs/VERIFY.md](docs/VERIFY.md)). Earlier tags are not signed. How to check a tag: [docs/VERIFY.md](docs/VERIFY.md).

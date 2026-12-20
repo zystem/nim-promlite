@@ -3,9 +3,9 @@
 How to check that a version of `promlite` is the one the maintainer made. A how-to page.
 Written 2026-12-20.
 
-**Status: run once, on 2026-12-20, for `v0.3.2`.** A release of `promlite` is a **tag signed with
+**Status: run on 2026-12-20, for `v0.3.2` and `v0.3.3`.** A release of `promlite` is a **tag signed with
 the maintainer's SSH key** and nothing else: no archive, no SBOM, no attestation file (a library
-is used from source by `nimble`, so there is no file to sign). The tag `v0.3.2` was checked in a
+is used from source by `nimble`, so there is no file to sign). The tags `v0.3.2` and `v0.3.3` were checked in a
 fresh clone from GitHub with the commands below, and GitHub shows it as *Verified* (the API says
 `verified: true`, reason `valid`). Not run: a check by someone other than the maintainer, on
 another system, or with the key of a second maintainer. The tags `v0.3.1` and older are not
@@ -30,11 +30,24 @@ maintainer on GitHub, and `SECURITY.md`): they must agree.
 git clone https://github.com/zystem/nim-promlite
 cd nim-promlite
 printf '%s\n' '* ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHPp5WWSw0xFjlzPEtln90NY8dc7MUvkun/14yTINPM/' > allowed_signers
-git -c gpg.format=ssh -c gpg.ssh.allowedSignersFile=allowed_signers tag -v v0.3.2
+git -c gpg.format=ssh -c gpg.ssh.allowedSignersFile=allowed_signers tag -v v0.3.3
 ```
 
 On success `git` prints `Good "git" signature … ED25519 key SHA256:lW4afK66UsIcTD4xXiwz2vutEsLvEYqYk+pTx+MuPHo`, then the tag. Any other result
-means: do not use the tag. (Output: not run yet.)
+means: do not use the tag. Output of the check of `v0.3.3` on 2026-12-20 (exit code 0):
+
+```text
+Good "git" signature for * with ED25519 key SHA256:lW4afK66UsIcTD4xXiwz2vutEsLvEYqYk+pTx+MuPHo
+object 305a7c495239ac0043093737105560dae24c6393
+type commit
+tag v0.3.3
+tagger andrii.zagriadskyi <azystem@gmail.com> 1797801528 +0200
+
+promlite 0.3.3
+```
+
+GitHub: `verified: true`, reason `valid`. The tag points to the commit `305a7c4`, the merge of
+pull request 37.
 
 `nimble` installs from the tag as `requires "https://github.com/zystem/nim-promlite#vVERSION"`;
 `nimble` does not check the signature, so check the tag first, or pin the commit that the tag
