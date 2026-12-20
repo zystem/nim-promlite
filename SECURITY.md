@@ -32,3 +32,9 @@ is reported to that project too.
 
 What a user can and cannot expect, the attack surface and the threats that were looked at:
 [docs/SECURITY-MODEL.md](docs/SECURITY-MODEL.md).
+
+## Check a release
+
+A release is a tag signed with the maintainer's SSH key (ED25519,
+`SHA256:lW4afK66UsIcTD4xXiwz2vutEsLvEYqYk+pTx+MuPHo`), starting with `v0.3.2`. Earlier tags are not
+signed. How to check a tag: [docs/VERIFY.md](docs/VERIFY.md).
