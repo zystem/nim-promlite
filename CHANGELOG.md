@@ -14,6 +14,19 @@ No release so far fixed a vulnerability that had a CVE or a similar identifier.
   ClusterFuzzLite action); the weekly run on GitHub stays until the long run on Buildbot has passed.
   `--cache DIR` (optional) keeps the built targets between runs; the corpus is never kept there.
 
+## 0.3.3 — 2026-12-20
+
+No change in the library code: `src/` is the same as in 0.3.2. The release is a signed tag, as
+before, with no files (how to check it: `docs/VERIFY.md`; the check of `v0.3.3` is not run yet).
+
+### Changed
+- The dependency `nim-bearssl-tls` is `v0.3.23` (was `v0.1.3`). Its changelog lists no API change
+  that promlite uses; two behaviours changed: a private key that does not belong to the first
+  certificate of the chain is refused when the identity is set, and an empty input of
+  `parsePeerCert` is not `authenticated`. The tests of promlite (TLS, mutual TLS, reload, the
+  sanitizer run) pass with it on Nim 2.2.12 and 2.4.0.
+- The CI jobs run on `ubuntu-26.04` (was `24.04`).
+
 ## 0.3.2 — 2026-12-20
 
 No change in the library code: `src/` is the same as in 0.3.1. This version is the first with a
