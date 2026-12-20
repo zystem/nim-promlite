@@ -53,6 +53,13 @@ pull request 37.
 `nimble` does not check the signature, so check the tag first, or pin the commit that the tag
 points to (`git rev-parse vVERSION^{commit}`).
 
+## Who checks the tag in CI
+
+On a pushed tag `vX.Y.Z` the workflow `.github/workflows/release.yml` (the shared workflow
+`release-library.yml` of zystem/ci) fails unless the tag is annotated, signed with a key in
+[allowed_signers](allowed_signers) and on `main`. It then makes a GitHub release with the notes of
+the CHANGELOG and no files. Not run: it has not seen a tag yet; the first one is the next release.
+
 ## What is not signed
 
 - Tags before `v0.3.2`.

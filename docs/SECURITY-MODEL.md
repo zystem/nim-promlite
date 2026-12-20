@@ -83,7 +83,7 @@ reading the metrics, unless the operator opened more.*
 | Sub-claim | Argument | Evidence | Gap |
 |---|---|---|---|
 | The server cannot be made to read or write other files | It serves one directory; darkhttpd resolves paths and refuses `..` | Fuzz target and seed `traversal-encoded`; sanitizers | The fuzz target has no check that a response never holds a file outside the directory |
-| The server does not fall over on malformed input | The parser is fuzzed under sanitizers on every pull request | CI jobs `fuzz (address)` and `fuzz (undefined)`; weekly 3 h run | Long runs do not keep the corpus as an artifact yet |
+| The server does not fall over on malformed input | The parser is fuzzed under sanitizers on every pull request | CI job `fuzz / tools/fuzz.py` (both sanitizers); weekly 3 h run | Long runs do not keep the corpus as an artifact yet |
 | What is sent over TLS is protected | BearSSL, TLS 1.2 and 1.3, no OpenSSL | TLS tests, real Prometheus scrape | BearSSL itself is not audited here |
 | The metrics text is well-formed whatever the data | Name checks and escaping | Unit tests | Not fuzzed |
 | The code that ships is the code in the repository | Pinned actions and dependencies; protected `main` | Scorecard, branch protection | Releases are not signed; the build is not shown to be repeatable |

@@ -1,0 +1,25 @@
+name: Fuzz (pull request)
+
+# A short fuzz run on every pull request: the seed corpus and the saved crashes are replayed and
+# the targets are fuzzed for a few minutes, through the one entry point tools/fuzz.py (the same as
+# the long run). A crash fails the check. The check is the shared workflow of zystem/ci; its job
+# is named "fuzz / tools/fuzz.py".
+on:
+  pull_request:
+    branches: [main]
+
+permissions: read-all
+
+concurrency:
+  group: fuzz-pr-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fuzz:
+    permissions:
+      contents: read
+    uses: zystem/ci/.github/workflows/fuzz-pr-libfuzzer.yml@cb5dca8982178801a4f1a679f706a5150badbf60 # v0.1.1
+    with:
+      seconds: 300
+      cache: true
+      cache-key-files: tools/fuzz.py
