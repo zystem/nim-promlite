@@ -3,12 +3,14 @@
 How to check that a version of `promlite` is the one the maintainer made. A how-to page.
 Written 2026-12-20.
 
-**Status: not run.** A release of `promlite` is a **tag signed with the maintainer's SSH key**
-and nothing else: no archive, no SBOM, no attestation file (a library is used from source by
-`nimble`, so there is no file to sign). The key is below. The first signed tag is `v0.3.2`; this
-page gets its real output when that tag exists. The tags `v0.3.1` and older are not signed.
-`v0.3.1` has release files that were made once by a workflow that is removed now; they stay as
-they are and are not a promise for later versions.
+**Status: run once, on 2026-12-20, for `v0.3.2`.** A release of `promlite` is a **tag signed with
+the maintainer's SSH key** and nothing else: no archive, no SBOM, no attestation file (a library
+is used from source by `nimble`, so there is no file to sign). The tag `v0.3.2` was checked in a
+fresh clone from GitHub with the commands below, and GitHub shows it as *Verified* (the API says
+`verified: true`, reason `valid`). Not run: a check by someone other than the maintainer, on
+another system, or with the key of a second maintainer. The tags `v0.3.1` and older are not
+signed. `v0.3.1` has release files that were made once by a workflow that is removed now; they
+stay as they are and are not a promise for later versions.
 
 ## The key
 
