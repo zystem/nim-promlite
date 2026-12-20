@@ -8,6 +8,8 @@ No release so far fixed a vulnerability that had a CVE or a similar identifier.
 ## Unreleased
 
 ### Added
+- CI on arm64: the job `tests (arm64)` runs `nimble test` on `ubuntu-24.04-arm` with Nim 2.4.0 from
+  `tools/install_nim_arm64.py` (nim-lang.org has no arm64 binary). It is not a required check yet.
 - The Developer Certificate of Origin: `DCO.md`, and the workflow `dco.yml` (the shared workflow of
   zystem/ci) that fails a pull request with a commit that has no `Signed-off-by:` line.
 

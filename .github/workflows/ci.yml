@@ -32,6 +32,23 @@ jobs:
       - run: nimble install -y --depsOnly
       - run: nimble test
 
+  arm64:
+    # The other CPU an exporter is likely to meet (Raspberry Pi, Graviton, Ampere). nim-lang.org has
+    # no linux arm64 binary: Nim 2.4.0 comes from tools/install_nim_arm64.py (built from the Nim
+    # source by zystem/Nim, checked against its SHA-256). Only the plain tests run here: gcc's
+    # AddressSanitizer on this runner is not trusted (see nim-bearssl-tls, docs/building.md), so
+    # the sanitizer job stays on x86_64.
+    name: tests (arm64)
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Nim for arm64
+        run: python3 -I tools/install_nim_arm64.py
+      - run: nimble install -y --depsOnly
+      - run: nimble test
+
   no-tls:
     # The build without TLS must not need nim-bearssl-tls on the path: no dependency is installed
     # here, and the tests run in this build as well (the TLS tests are left out of it).
