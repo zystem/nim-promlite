@@ -17,7 +17,7 @@ No release so far fixed a vulnerability that had a CVE or a similar identifier.
 ## 0.3.3 — 2026-12-20
 
 No change in the library code: `src/` is the same as in 0.3.2. The release is a signed tag, as
-before, with no files (how to check it: `docs/VERIFY.md`; the check of `v0.3.3` is not run yet).
+before, with no files (how to check it: `docs/VERIFY.md`; checked on 2026-12-20, `git tag -v` says a good signature).
 
 ### Changed
 - The dependency `nim-bearssl-tls` is `v0.3.23` (was `v0.1.3`). Its changelog lists no API change
