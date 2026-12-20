@@ -38,7 +38,7 @@ enforced by a tool, the page says so.
 - **Tracking.** Renovate (the app was installed on 2026-12-20) opens pull requests for the
   GitHub Actions, the Docker image of the fuzz build and, through a custom rule in
   `renovate.json`, the `nim-bearssl-tls` tag in `promlite.nimble` (Renovate has no manager for
-  nimble). That last rule is new: its first run is not checked yet. It does not watch the
+  nimble). The rule works: on 2026-12-20 the Dependency Dashboard listed the tag and Renovate opened a pull request for it. It does not watch the
   vendored darkhttpd, so the maintainer looks at its upstream releases before each release. A
   Renovate pull request is a normal pull request: the required checks of `main` must pass.
   Renovate does not block a change that has a vulnerable dependency.
