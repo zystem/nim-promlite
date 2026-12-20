@@ -10,8 +10,9 @@ can change, and the changes are made in this file.
   tag is `v0.3.2`. Not done: tags signed by a second maintainer, and a signed commit history.
 - **Move to an organization** with two owners, so that the project can go on without one person.
   Not done.
-- **Keep dependencies watched.** A dependency-update tool on the repository (Renovate is
-  configured in `renovate.json`; the app is not installed yet). Not done.
+- **Keep dependencies watched.** Renovate is installed (2026-12-20) and watches the Actions, the
+  Docker image and the `nim-bearssl-tls` tag. Not done: the vendored darkhttpd, and blocking a
+  change that brings a vulnerable dependency (needs an SCA tool that fails the check).
 - **Measure statement coverage** of the Nim code and set a target (80%). Not done.
 - **Fuzz the Nim escaping and validation functions** (`escapeHelp`, `escapeLabelValue`,
   `isValidMetricName`); the HTTP request path is fuzzed already. Not done.

@@ -1,4 +1,15 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:best-practices"]
+  "extends": ["config:best-practices"],
+  "customManagers": [
+    {
+      "description": "The tagged dependency in promlite.nimble (Renovate has no manager for nimble)",
+      "customType": "regex",
+      "managerFilePatterns": ["/(^|/)promlite\\.nimble$/"],
+      "matchStrings": [
+        "\"https://github\\.com/(?<depName>[^/\"#]+/[^/\"#]+)#(?<currentValue>v[0-9][^\"]*)\""
+      ],
+      "datasourceTemplate": "github-tags"
+    }
+  ]
 }
