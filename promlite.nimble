@@ -7,7 +7,7 @@ skipDirs      = @["tests", "examples"]
 installFiles  = @["LICENSE", "THIRD_PARTY_LICENSES"]
 
 requires "nim >= 2.2.12",
-         "https://github.com/zystem/nim-bearssl-tls#v0.1.3"
+         "https://github.com/zystem/nim-bearssl-tls#v0.3.23"
 
 task test, "Run tests":
   # Each test program writes JUnit XML to build/junit; the checker reads it afterwards. A report
