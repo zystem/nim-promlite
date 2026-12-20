@@ -35,9 +35,13 @@ enforced by a tool, the page says so.
 - **Vendored code.** `src/promlite/vendor/darkhttpd.c` is darkhttpd 1.17 (`darkhttpd/1.17.from.git`
   in its version string), changed to call the TLS hooks. A change to it is made in its own pull
   request, with the upstream version it is taken from named in the message.
-- **Tracking.** `renovate.json` configures Renovate; the app is **not installed yet**, so nothing
-  watches the dependencies today. Until it is, the maintainer looks at the upstream releases of
-  nim-bearssl-tls and darkhttpd before each release.
+- **Tracking.** Renovate (the app was installed on 2026-12-20) opens pull requests for the
+  GitHub Actions, the Docker image of the fuzz build and, through a custom rule in
+  `renovate.json`, the `nim-bearssl-tls` tag in `promlite.nimble` (Renovate has no manager for
+  nimble). That last rule is new: its first run is not checked yet. It does not watch the
+  vendored darkhttpd, so the maintainer looks at its upstream releases before each release. A
+  Renovate pull request is a normal pull request: the required checks of `main` must pass.
+  Renovate does not block a change that has a vulnerable dependency.
 - **Findings in dependencies (SCA).** Critical and high findings: fixed or answered in a
   published note within 14 days (the same time as the first answer in SECURITY.md); medium and
   low: in the next release. A release is not made with a known open critical or high finding
