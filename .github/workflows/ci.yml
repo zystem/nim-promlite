@@ -15,7 +15,7 @@ jobs:
     # `nimble test` builds tests/t_basic.nim with threads and runs it. The TLS tests make their
     # certificates with the `openssl` program (on the runner).
     name: tests (Nim ${{ matrix.nim }})
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     strategy:
       fail-fast: false
       matrix:
@@ -36,7 +36,7 @@ jobs:
     # The build without TLS must not need nim-bearssl-tls on the path: no dependency is installed
     # here, and the tests run in this build as well (the TLS tests are left out of it).
     name: tests with -d:promliteNoTls
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -56,7 +56,7 @@ jobs:
     # The tests under AddressSanitizer, LeakSanitizer and UBSan (`nimble sanitize`). The reports of
     # the child processes go to files that the job reads (tools/check_sanitizer_logs.nim).
     name: sanitizers (ASan, LSan, UBSan)
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -82,7 +82,7 @@ jobs:
     # plain HTTP to the HTTPS port, mutual TLS with and without a client certificate, a
     # certificate renewed while it scrapes (`nimble prometheus`, tools/prometheus_check.py).
     name: scrape with Prometheus
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
