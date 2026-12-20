@@ -16,6 +16,10 @@ vulnerability, do not open an issue: see [SECURITY.md](SECURITY.md).
 
 ## What a change needs
 
+- **Sign-off (DCO).** Every commit carries a `Signed-off-by: Name <email>` line (`git commit -s`),
+  which says that you have the right to submit the work under the license of the project, as in
+  [DCO.md](DCO.md). The workflow `dco.yml` checks every commit of a pull request (bots are exempt);
+  a commit without the line fails it.
 - **Tests.** New or changed behaviour comes with a test in `tests/` in the same pull request (the
   policy of the project: major new functionality is added with an automated test). A fixed bug
   comes with a test that failed before the fix.
