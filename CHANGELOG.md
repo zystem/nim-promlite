@@ -12,6 +12,7 @@ No release so far fixed a vulnerability that had a CVE or a similar identifier.
   it builds the targets with clang and libFuzzer, replays the corpus and the saved crashes, fuzzes,
   merges the corpus and writes a JUnit file. The pull request job calls it (it was the
   ClusterFuzzLite action); the weekly run on GitHub stays until the long run on Buildbot has passed.
+  `--cache DIR` (optional) keeps the built targets between runs; the corpus is never kept there.
 
 ## 0.3.2 — 2026-12-20
 

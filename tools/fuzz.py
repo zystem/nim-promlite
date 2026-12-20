@@ -1,6 +1,6 @@
 """The one entry point for fuzzing promlite.
 
-    python3 -I tools/fuzz.py --seconds N --corpus DIR --crashes DIR --junit FILE
+    python3 -I tools/fuzz.py --seconds N --corpus DIR --crashes DIR [--cache DIR] --junit FILE
 
 It builds every target in tests/fuzz with clang and libFuzzer (AddressSanitizer and UBSan), runs
 them for N seconds together, and writes one JUnit test case for each target. Every runner calls
@@ -15,10 +15,17 @@ folder that it removes):
                  inputs saved there, and the files in tests/fuzz/regression/<dir>/ of the
                  repository, are replayed first.
 
+  --cache DIR    optional. A folder that outlives the run but may be wiped at any time. The built
+                 targets are kept there (named by a hash of the sources, the flags and the clang
+                 version), so that the next run does not build them again. The corpus is never
+                 kept there. A wiped cache only makes the next run slower. There are no other
+                 dependencies to fetch: the targets are C and need clang only.
+
 Exit code 0 only when no target failed and each target measured at least 90 % of its seconds.
 There is no network, no secret and no token in it.
 """
 import argparse
+import hashlib
 import os
 import pathlib
 import shutil
@@ -53,16 +60,40 @@ def check_mmap_rnd_bits():
     return str(bits)
 
 
-def build(name, sanitizers, workdir):
+def build_key(source, flags):
+    """A hash of everything the binary is made of: the sources, the flags and the compiler."""
+    digest = hashlib.sha256()
+    version = subprocess.run(["clang", "--version"], capture_output=True, text=True, check=True)
+    digest.update(version.stdout.encode())
+    digest.update("\0".join(flags).encode())
+    inputs = [source, *sorted((ROOT / "src" / "promlite" / "vendor").iterdir())]
+    for path in inputs:
+        digest.update(path.name.encode() + b"\0" + path.read_bytes())
+    return digest.hexdigest()[:16]
+
+
+def build(name, sanitizers, workdir, cache):
     source = ROOT / "tests" / "fuzz" / (name + ".c")
     if not source.is_file():
         fail(f"no source for the target {name}: {source}")
-    binary = workdir / name
     flags = ["-fsanitize=" + ",".join(["fuzzer", *sanitizers]), "-g", "-O1",
              "-fno-omit-frame-pointer"]
     if "undefined" in sanitizers:
         flags.append("-fno-sanitize-recover=undefined")
-    subprocess.run(["clang", *flags, "-o", str(binary), "--", str(source)], check=True)
+    if cache is None:
+        binary = workdir / name
+    else:
+        folder = cache / "build"
+        folder.mkdir(parents=True, exist_ok=True)
+        binary = folder / f"{name}-{build_key(source, flags)}"
+        if binary.is_file():
+            print(f"fuzz: {name}: built binary taken from the cache")
+            return binary
+        for old in folder.glob(name + "-*"):  # a binary of other sources is of no use
+            old.unlink()
+    part = binary.with_name(binary.name + ".part")
+    subprocess.run(["clang", *flags, "-o", str(part), "--", str(source)], check=True)
+    part.replace(binary)
     return binary
 
 
@@ -159,6 +190,8 @@ def main():
     parser.add_argument("--seconds", type=int, required=True, help="seconds for all targets")
     parser.add_argument("--corpus", type=pathlib.Path, required=True)
     parser.add_argument("--crashes", type=pathlib.Path, required=True)
+    parser.add_argument("--cache", type=pathlib.Path, default=None,
+                        help="a folder for built targets; it may be wiped at any time")
     parser.add_argument("--junit", type=pathlib.Path, required=True)
     parser.add_argument("--sanitizers", default=",".join(SANITIZERS),
                         help="comma separated: address, undefined (default: both)")
@@ -174,7 +207,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="promlite-fuzz-") as tmp:
         workdir = pathlib.Path(tmp)
         for name, corpus_dir_name in TARGETS.items():
-            binary = build(name, sanitizers, workdir)
+            binary = build(name, sanitizers, workdir, args.cache)
             results.append(run_target(name, corpus_dir_name, binary, each, args.corpus,
                                       args.crashes, workdir))
     bad = write_junit(args.junit, results,
