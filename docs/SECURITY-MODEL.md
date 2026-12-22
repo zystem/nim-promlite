@@ -46,7 +46,7 @@ How to report a vulnerability: [SECURITY.md](../SECURITY.md).
 
 | Threat | Answer | Evidence |
 |---|---|---|
-| A crafted request breaks the server (memory fault, path traversal) | Request path of darkhttpd, run under AddressSanitizer and UBSan | `tests/fuzz/http_request_fuzz.c` on every pull request (6 min) and each week (3 h); seeds include an encoded traversal; CodeQL on the C code. The target checks that no run crashes and that the status code is valid; it has no other invariant (weak form). |
+| A crafted request breaks the server (memory fault, path traversal) | Request path of darkhttpd, run under AddressSanitizer and UBSan | `tests/fuzz/http_request_fuzz.c` on every pull request (5 min) and in the long run on Buildbot through `tools/fuzz.py` (every Saturday from 06:00 UTC, 3 h; first run by hand 2026-12-21: 1 h, 90,138,942 executions, no crash; the corpus is kept on the worker; the first scheduled run is 2026-12-26, not run yet); seeds include an encoded traversal; CodeQL on the C code. The target checks that no run crashes and that the status code is valid; it has no other invariant (weak form). |
 | A value injects lines into the metrics text | Name checks and escaping | Tests in `tests/t_basic.nim`. The Nim functions are not fuzzed yet (roadmap). |
 | An attacker reads metrics | TLS and mutual TLS, when the operator turns them on | TLS suite in `nimble test`; real Prometheus scrape over HTTPS in CI |
 | A man in the middle | TLS 1.2 and 1.3 | Same tests: an untrusted server certificate is refused by the client |
@@ -83,7 +83,7 @@ reading the metrics, unless the operator opened more.*
 | Sub-claim | Argument | Evidence | Gap |
 |---|---|---|---|
 | The server cannot be made to read or write other files | It serves one directory; darkhttpd resolves paths and refuses `..` | Fuzz target and seed `traversal-encoded`; sanitizers | The fuzz target has no check that a response never holds a file outside the directory |
-| The server does not fall over on malformed input | The parser is fuzzed under sanitizers on every pull request | CI job `fuzz / tools/fuzz.py` (both sanitizers); weekly 3 h run | Long runs do not keep the corpus as an artifact yet |
+| The server does not fall over on malformed input | The parser is fuzzed under sanitizers on every pull request | CI job `fuzz / tools/fuzz.py` (both sanitizers); long run on Buildbot | The corpus stays on the Buildbot worker; new inputs reach the repository only by a pull request |
 | What is sent over TLS is protected | BearSSL, TLS 1.2 and 1.3, no OpenSSL | TLS tests, real Prometheus scrape | BearSSL itself is not audited here |
 | The metrics text is well-formed whatever the data | Name checks and escaping | Unit tests | Not fuzzed |
 | The code that ships is the code in the repository | Pinned actions and dependencies; protected `main` | Scorecard, branch protection | Releases are not signed; the build is not shown to be repeatable |
