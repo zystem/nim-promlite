@@ -17,6 +17,13 @@ No release so far fixed a vulnerability that had a CVE or a similar identifier.
 - The Developer Certificate of Origin: `DCO.md`, and the workflow `dco.yml` (the shared workflow of
   zystem/ci) that fails a pull request with a commit that has no `Signed-off-by:` line.
 
+### Removed
+- The weekly ClusterFuzzLite run on GitHub (`cflite_batch.yml`, `.clusterfuzzlite/`, `tools/cflite_build.py`):
+  the long fuzz run is on Buildbot through `tools/fuzz.py` (first run 2026-12-21: 3,602 s of 3,600,
+  90,138,942 executions, 1 target, no crash, 240 corpus files). Buildbot runs it every Saturday
+  from 06:00 UTC for 3 hours (scheduler `fuzz-nim-promlite-weekly`, seen enabled on 2026-12-21);
+  the first scheduled run is 2026-12-26, not run yet.
+
 ### Changed
 - Scorecard, the short fuzz run of a pull request (`fuzz_pr.yml`, was `cflite_pr.yml`) and the
   DCO check call the shared workflows of zystem/ci v0.1.1, pinned by commit hash. The job names
@@ -25,7 +32,7 @@ No release so far fixed a vulnerability that had a CVE or a similar identifier.
 - Fuzzing has one entry point, `tools/fuzz.py` (`--seconds`, `--corpus`, `--crashes`, `--junit`):
   it builds the targets with clang and libFuzzer, replays the corpus and the saved crashes, fuzzes,
   merges the corpus and writes a JUnit file. The pull request job calls it (it was the
-  ClusterFuzzLite action); the weekly run on GitHub stays until the long run on Buildbot has passed.
+  ClusterFuzzLite action); the long run is on Buildbot.
   `--cache DIR` (optional) keeps the built targets between runs; the corpus is never kept there.
 
 ## 0.3.3 — 2026-12-20
