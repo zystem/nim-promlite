@@ -41,7 +41,7 @@ enforced by a tool, the page says so.
   nimble). The rule works: on 2026-12-20 the Dependency Dashboard listed the tag and Renovate opened a pull request for it. It does not watch the
   vendored darkhttpd, so the maintainer looks at its upstream releases before each release. A
   Renovate pull request is a normal pull request: the required checks of `main` must pass.
-  Renovate does not block a change that has a vulnerable dependency.
+  Renovate does not block a change that has a vulnerable dependency. The config extends the shared preset `github>zystem/renovatebot:nim` (set 2026-12-24; not run yet by the self-hosted Renovate) and opens pull requests on Mondays before 6:00 UTC.
 - **Findings in dependencies (SCA).** Critical and high findings: fixed or answered in a
   published note within 14 days (the same time as the first answer in SECURITY.md); medium and
   low: in the next release. A release is not made with a known open critical or high finding
