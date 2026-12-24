@@ -17,7 +17,7 @@ can change, and the changes are made in this file.
 - **Fuzz the Nim escaping and validation functions** (`escapeHelp`, `escapeLabelValue`,
   `isValidMetricName`); the HTTP request path is fuzzed already. Not done.
 - **Check that the build is repeatable** (two builds of one source, same bytes). Not done.
-- **arm64** in CI. The job `tests (arm64)` runs `nimble test` on `ubuntu-24.04-arm` (run on
+- **arm64** in CI. The job `tests (arm64)` runs `nimble test` on `ubuntu-26.04-arm` (first run on `ubuntu-24.04-arm` on
   2026-12-20 in pull request 40: 6, 23 and 18 tests, all passed). Not done: the sanitizers on
   arm64 (gcc's AddressSanitizer on that runner is not trusted), and the check is not required by
   the branch rules.

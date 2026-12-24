@@ -12,7 +12,7 @@ No release so far fixed a vulnerability that had a CVE or a similar identifier.
   workflow of zystem/ci checks that the tag is annotated, signed with the key in
   `docs/allowed_signers` and on `main`, then makes a GitHub release with the CHANGELOG notes and no
   files. Not run: the first real run is the next tag.
-- CI on arm64: the job `tests (arm64)` runs `nimble test` on `ubuntu-24.04-arm` with Nim 2.4.0 from
+- CI on arm64: the job `tests (arm64)` runs `nimble test` on `ubuntu-26.04-arm` with Nim 2.4.0 from
   `tools/install_nim_arm64.py` (nim-lang.org has no arm64 binary). It is not a required check yet.
 - The Developer Certificate of Origin: `DCO.md`, and the workflow `dco.yml` (the shared workflow of
   zystem/ci) that fails a pull request with a commit that has no `Signed-off-by:` line.
