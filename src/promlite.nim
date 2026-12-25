@@ -46,7 +46,7 @@ const
 
 when not defined(promliteNoTls):
   import promlite/tlsglue
-  {.passC: "-DPROMLITE_TLS".}
+  {.passc: "-DPROMLITE_TLS".}
 
 {.compile: "promlite/vendor/darkhttpd_promlite.c".}
 
