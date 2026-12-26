@@ -61,7 +61,10 @@ enforced by a tool, the page says so.
 
 The Nim code follows the [Nim style guide (NEP-1)](https://nim-lang.org/docs/nep1.html) and
 `.editorconfig`. The compiler warns on 38 kinds of problem and the warnings are errors
-(`nim.cfg`). Style is **not** checked by a tool in CI yet; a reviewer asks for it.
+(`nim.cfg`). Style is enforced by the compiler: `styleCheck:error` in `nim.cfg` makes an
+identifier that breaks NEP-1 an error in every build, so every required test job checks it
+(added 2026-12-25; it found one: `passC` instead of `passc`). The compiler checks the names of
+identifiers only; layout and line length are the reviewer's and `.editorconfig`'s.
 
 ## Changes
 

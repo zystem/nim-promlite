@@ -25,6 +25,10 @@ No release so far fixed a vulnerability that had a CVE or a similar identifier.
   the first scheduled run is 2026-12-26, not run yet.
 
 ### Changed
+- Style is enforced by the compiler: `styleCheck:error` in `nim.cfg` (NEP-1 names are an error in
+  every build). It found `{.passC: ...}` in `src/promlite.nim`, which is `{.passc: ...}` now.
+  `nimble test` passes (6, 23 and 18 tests).
+- `tests (arm64)` is a required check of `main` (set 2026-12-25 after four green runs).
 - `renovate.json` extends the shared Nim preset `github>zystem/renovatebot:nim` (the Nim version, the packages of the `.nimble` file, the runner label kept) and runs on Mondays before 6:00 UTC. Our own rule for the `nim-bearssl-tls` tag in `promlite.nimble` stays. Not run: the self-hosted Renovate has not seen this repository yet.
 - Scorecard, the short fuzz run of a pull request (`fuzz_pr.yml`, was `cflite_pr.yml`) and the
   DCO check call the shared workflows of zystem/ci v0.1.1, pinned by commit hash. The job names
