@@ -4,7 +4,7 @@
 
 It builds every target in tests/fuzz with clang and libFuzzer (AddressSanitizer and UBSan), runs
 them for N seconds together, and writes one JUnit test case for each target. Every runner calls
-this script: the pull request job on GitHub (a few minutes) and the long run on Buildbot or CiNim.
+this script: the pull request job on GitHub (a few minutes) and the long run on CiNim (it was Buildbot until 2026-12-27).
 
 Folders (they outlive the run, the script keeps nothing anywhere else except a temporary build
 folder that it removes):

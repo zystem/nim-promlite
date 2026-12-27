@@ -19,10 +19,13 @@ No release so far fixed a vulnerability that had a CVE or a similar identifier.
 
 ### Removed
 - The weekly ClusterFuzzLite run on GitHub (`cflite_batch.yml`, `.clusterfuzzlite/`, `tools/cflite_build.py`):
-  the long fuzz run is on Buildbot through `tools/fuzz.py` (first run 2026-12-21: 3,602 s of 3,600,
-  90,138,942 executions, 1 target, no crash, 240 corpus files). Buildbot runs it every Saturday
-  from 06:00 UTC for 3 hours (scheduler `fuzz-nim-promlite-weekly`, seen enabled on 2026-12-21);
-  the first scheduled run is 2026-12-26, not run yet.
+  the long fuzz run goes through `tools/fuzz.py` on a runner of the owner, not on GitHub. First run on
+  Buildbot 2026-12-21: 3,602 s of 3,600, 90,138,942 executions, 1 target, no crash, 240 corpus
+  files (JUnit read). Buildbot was shut down on 2026-12-27; the weekly run (trigger
+  `fuzz-nim-promlite-weekly`, 10,800 s) is on CiNim now. Its first run ended 2026-12-27 11:09 UTC:
+  10,801.5 s, about 353 million executions, no crash, corpus 240 files restored and 244 saved (told
+  by the CiNim session; the JUnit file was not read here). The weekday and the hour of the schedule
+  are not checked here; a second weekly run is not run yet.
 
 ### Changed
 - Style is enforced by the compiler: `styleCheck:error` in `nim.cfg` (NEP-1 names are an error in
@@ -37,7 +40,7 @@ No release so far fixed a vulnerability that had a CVE or a similar identifier.
 - Fuzzing has one entry point, `tools/fuzz.py` (`--seconds`, `--corpus`, `--crashes`, `--junit`):
   it builds the targets with clang and libFuzzer, replays the corpus and the saved crashes, fuzzes,
   merges the corpus and writes a JUnit file. The pull request job calls it (it was the
-  ClusterFuzzLite action); the long run is on Buildbot.
+  ClusterFuzzLite action); the long run is on a runner of the owner (CiNim).
   `--cache DIR` (optional) keeps the built targets between runs; the corpus is never kept there.
 
 ## 0.3.3 — 2026-12-20
