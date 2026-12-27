@@ -53,6 +53,12 @@ enforced by a tool, the page says so.
 ## Static analysis (SAST)
 
 - CodeQL runs on the C code on every pull request and each week, and its check is required.
+- nim-analyzer (the owner's analyser of Nim code, 13 rules) runs on `src/promlite.nim` on every
+  pull request and on `main` (`nim_analyzer.yml`, the shared workflow of zystem/ci); the result
+  is SARIF in code scanning and JUnit XML as an artifact. A finding is mended in the code: no rule,
+  file or level is switched off. Not analysed: the build with `-d:promliteNoTls`, `tests/` and
+  `tools/`. Its first run on 2026-12-27 by hand found two `empty-except` in `tlsglue.nim`
+  (mended); the run in GitHub Actions is not run yet.
 - An alert of high or critical severity is fixed within 14 days; others in the next release. An
   alert that is dismissed gets its reason in the dismissal.
 - A release is not made with an open high or critical alert.
