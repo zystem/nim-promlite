@@ -44,7 +44,7 @@ week of the loss of either maintainer. What each task needs, and who can do it:
 |---|---|---|
 | open and close issues, label and answer | write access | either |
 | review and merge a pull request | write access; the required checks of `main` pass | either |
-| make a release | write access to push a tag; a tag signed with the key of whoever makes it ([docs/VERIFY.md](docs/VERIFY.md)); there are no release files and no secret | either (a second signer's key is added to VERIFY.md when it is first used) |
+| make a release | write access to push a tag; a tag signed with the key of whoever makes it ([docs/VERIFY.md](docs/VERIFY.md)); there are no release files and no secret | either (the second maintainer's key is in `docs/allowed_signers`; not run: no tag signed with it yet) |
 | update the dependencies | write access; look at the upstream releases before each release ([docs/POLICIES.md](docs/POLICIES.md)) | either |
 | change the settings of the repository, the branch protection, the security settings, give or take access | admin | the owner only (a personal repository has no role between write and owner) |
 | read private vulnerability reports | admin or security manager | the owner only; see [SECURITY.md](SECURITY.md) |

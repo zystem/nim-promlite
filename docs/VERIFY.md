@@ -24,6 +24,20 @@ The same key is added to the maintainer's GitHub account as a *signing key*, so 
 the tag as *Verified*. Check the fingerprint with a second source (this page, the profile of the
 maintainer on GitHub, and `SECURITY.md`): they must agree.
 
+## The second signer
+
+A second maintainer can make a release when the owner cannot (see
+[GOVERNANCE.md](../GOVERNANCE.md)). Her key is a second line of [allowed_signers](allowed_signers)
+(added 2026-12-28):
+
+| | |
+|---|---|
+| Fingerprint | `SHA256:CJ6sDaGpNVxXxgfEprcfe2dzmDGtEaJmmhc2vsnVSgU` |
+| Public key | `ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIB7KC9/qbsWxk9Uhvxkzbp0bP8tr60UZM7a+DdjtddsN` |
+
+Not run: no tag has been signed with this key yet, and `git tag -v` has not been run with it. The
+first tag of hers is checked in a fresh clone before it is relied on, and this page then says so.
+
 ## Check a tag
 
 ```bash
