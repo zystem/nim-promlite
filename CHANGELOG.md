@@ -9,7 +9,8 @@ No release so far fixed a vulnerability that had a CVE or a similar identifier.
 
 ### Added
 - A second release signer: the key of the second maintainer (`SHA256:CJ6sDaGpNVxXxgfEprcfe2dzmDGtEaJmmhc2vsnVSgU`) is a line of `docs/allowed_signers`, so
-  that she can make a release when the owner cannot. Not run: no tag is signed with it yet.
+  that she can make a release when the owner cannot. The line has `namespaces="git"` (the key is accepted for git signatures only).
+  Not run: no tag is signed with it yet.
 - `.github/workflows/release.yml` and `docs/allowed_signers`: on a pushed tag `vX.Y.Z` the shared
   workflow of zystem/ci checks that the tag is annotated, signed with the key in
   `docs/allowed_signers` and on `main`, then makes a GitHub release with the CHANGELOG notes and no
