@@ -1,0 +1,26 @@
+name: nim-analyzer
+
+# nim-analyzer (the static analyser of Nim code, image pinned by digest in zystem/ci) on the
+# library. The result goes to code scanning as SARIF and is kept as the artifact `nim-analyzer`
+# (SARIF and JUnit XML). A finding is mended in the code: no rule, file or level is switched off.
+# The check is the shared workflow of zystem/ci; the required check is "analyzer / nim-analyzer".
+# The packages of the library come from tools/analyzer_deps.py (the tag in promlite.nimble).
+# It analyses the TLS build; the build with -d:promliteNoTls is not analysed.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  analyzer:
+    permissions:
+      contents: read
+      security-events: write # the SARIF upload
+    uses: zystem/ci/.github/workflows/nim-analyzer.yml@65abc5d0d9ff159c28c8cafa42d6d30c6a44d706 # v0.1.3
+    with:
+      project: src/promlite.nim
+      deps-script: tools/analyzer_deps.py
+      args: --path:src

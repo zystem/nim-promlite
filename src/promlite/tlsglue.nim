@@ -84,6 +84,17 @@ proc maybeReload() =
   except CatchableError as e:
     stderr.writeLine "promlite: TLS files not reloaded, keeping the old certificate: " & e.msg
 
+var bestEffortFailures {.threadvar.}: int
+
+proc noteBestEffortFailure() =
+  ## An alert or close_notify that the socket would not take. The connection is ending anyway and
+  ## no exception may leave a C callback, so the failure is counted (per thread), not raised.
+  inc bestEffortFailures
+
+proc bestEffortFailureCount*(): int =
+  ## How many alerts or close_notify messages could not be sent in this thread.
+  bestEffortFailures
+
 proc isBlocked(s: Session): bool = s.outOff < s.outBuf.len
 
 proc sendOut(s: Session) =
@@ -137,7 +148,7 @@ proc pumpNet(s: Session): cint =
 proc fail(s: Session): cint =
   s.failed = true
   try: s.sendOut()            # an alert, if the engine has one
-  except CatchableError: discard
+  except CatchableError: noteBestEffortFailure()
   Failed
 
 proc enabled(): cint {.exportc: "promlite_tls_enabled", cdecl.} =
@@ -236,5 +247,5 @@ proc release(h: pointer) {.exportc: "promlite_tls_free", cdecl.} =
       s.tls.close()
       s.sendOut()             # close_notify, if the socket takes it now
     except CatchableError:
-      discard
+      noteBestEffortFailure()
   GC_unref(s)

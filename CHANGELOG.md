@@ -17,6 +17,17 @@ No release so far fixed a vulnerability that had a CVE or a similar identifier.
 - The Developer Certificate of Origin: `DCO.md`, and the workflow `dco.yml` (the shared workflow of
   zystem/ci) that fails a pull request with a commit that has no `Signed-off-by:` line.
 
+- nim-analyzer on every pull request and on `main`: `.github/workflows/nim_analyzer.yml` (the shared
+  workflow of zystem/ci v0.1.3) and `tools/analyzer_deps.py`, which fetches `nim-bearssl-tls` at the
+  tag of `promlite.nimble`, and `nim-bearssl` and its C sources at the commits they name. Run by
+  hand 2026-12-27 with the same image: 14 checks, no finding after the fix below. Not run in
+  GitHub Actions yet; it is not a required check yet.
+
+### Fixed
+- `tlsglue.nim`: the two `except CatchableError: discard` (an alert or close_notify that the socket
+  would not take) count the failure (`bestEffortFailureCount`) instead of discarding it; no
+  exception leaves a C callback, as before.
+
 ### Removed
 - The weekly ClusterFuzzLite run on GitHub (`cflite_batch.yml`, `.clusterfuzzlite/`, `tools/cflite_build.py`):
   the long fuzz run goes through `tools/fuzz.py` on a runner of the owner, not on GitHub. First run on
