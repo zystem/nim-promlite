@@ -18,7 +18,7 @@ jobs:
   fuzz:
     permissions:
       contents: read
-    uses: zystem/ci/.github/workflows/fuzz-pr-libfuzzer.yml@39804df978e2027b9e4b13363166f47f346b7f17 # v0.1.2
+    uses: zystem/ci/.github/workflows/fuzz-pr-libfuzzer.yml@390091a38afd23dffadd9974d1804ed102cf46e2 # v0.1.5
     with:
       seconds: 300
       cache: true
