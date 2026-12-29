@@ -28,7 +28,7 @@ maintainer on GitHub, and `SECURITY.md`): they must agree.
 
 A second maintainer can make a release when the owner cannot (see
 [GOVERNANCE.md](../GOVERNANCE.md)). Her key is a second line of [allowed_signers](allowed_signers)
-(added 2026-12-28):
+(added 2026-12-28; the line has `namespaces="git"`: the key is accepted for git signatures only):
 
 | | |
 |---|---|
