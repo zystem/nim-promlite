@@ -27,6 +27,16 @@ No release so far fixed a vulnerability that had a CVE or a similar identifier.
   GitHub Actions yet; it is not a required check yet.
 
 ### Fixed
+- **Install through nimble.** `promlite.nimble` had `installFiles` naming `LICENSE` and
+  `THIRD_PARTY_LICENSES` (in 0.3.0 and 0.3.1: `COPYING`), which nimble looks for inside `src/`.
+  They are in the repository root, so nimble printed "Missing file" and installed an **empty
+  package** (only `promlite.nimble` and `nimblemeta.json`): `import promlite` failed in every
+  program that required `0.3.0` to `0.3.3`. Found by the imagepin session on 2026-12-28 (its
+  Renovate PR from 0.2.0 to 0.3.3). `installFiles` is removed; the licence files stay in the
+  repository and in the tag, and are not copied into the installed package. The new test
+  `nimble installcheck` (tools/install_check.py, CI job `install through nimble`) installs the
+  repository into a clean NIMBLE_DIR and builds a program that imports it; it failed on the old
+  file and passes now. The fix reaches users with the next tag (not made).
 - `tlsglue.nim`: the two `except CatchableError: discard` (an alert or close_notify that the socket
   would not take) count the failure (`bestEffortFailureCount`) instead of discarding it; no
   exception leaves a C callback, as before.

@@ -49,6 +49,22 @@ jobs:
       - run: nimble install -y --depsOnly
       - run: nimble test
 
+  install:
+    # What a user of the library does: `nimble install` into a clean NIMBLE_DIR, and a program that
+    # imports promlite from it. `installFiles` once made the installed package empty (0.3.0 to
+    # 0.3.3) and no other test saw it, because they all use --path:src.
+    name: install through nimble
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jiro4989/setup-nim-action@ffdfa74c59695df1548c2048caf44dc1c60220a3 # v2.5.2
+        with:
+          nim-version: "2.2.12"
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: nimble installcheck
+
   no-tls:
     # The build without TLS must not need nim-bearssl-tls on the path: no dependency is installed
     # here, and the tests run in this build as well (the TLS tests are left out of it).
