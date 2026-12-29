@@ -4,7 +4,8 @@ description   = "Snapshot-oriented library for small long-running Prometheus exp
 license       = "MIT"
 srcDir        = "src"
 skipDirs      = @["tests", "examples"]
-installFiles  = @["LICENSE", "THIRD_PARTY_LICENSES"]
+# No installFiles: nimble looks for them inside srcDir (src/), they are in the repository root, and
+# it then installed an EMPTY package (0.3.0 to 0.3.3). tools/install_check.py guards this.
 
 requires "nim >= 2.2.12",
          "https://github.com/zystem/nim-bearssl-tls#v0.3.23"
@@ -21,6 +22,11 @@ task test, "Run tests":
   exec "nim c -r --threads:on -d:promliteNoTls --path:src --nimcache:build/nimcache-notls-t -o:build/t_basic_notls tests/t_basic.nim"
   delEnv "PROMLITE_JUNIT_DIR"
   exec "nim c -r --path:src --nimcache:build/nimcache-tools -o:build/check_junit tools/check_junit.nim build/junit/t_check_junit.xml build/junit/t_basic.xml build/junit-notls/t_basic.xml"
+
+task installcheck, "nimble install into a clean NIMBLE_DIR, then import promlite from it (needs network)":
+  rmDir "build/junit-install"
+  exec "python3 -I tools/install_check.py build/junit-install/install.xml"
+  exec "nim c -r --hints:off --path:src --nimcache:build/nimcache-tools -o:build/check_junit tools/check_junit.nim build/junit-install/install.xml"
 
 task sanitize, "Run the tests under AddressSanitizer, LeakSanitizer and UBSan":
   # Reports of the child processes (test servers) go to files in build/sanitizer-logs, because
