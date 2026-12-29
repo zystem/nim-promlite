@@ -41,6 +41,7 @@ No release so far fixed a vulnerability that had a CVE or a similar identifier.
   are not checked here; a second weekly run is not run yet.
 
 ### Changed
+- `renovate.json` has no `schedule` any more: Renovate opens its pull requests at once (it was Mondays before 6:00 UTC, copied from a template without a reason). The self-hosted Renovate runs hourly. Not run: the config was not checked with `renovate-config-validator`.
 - Style is enforced by the compiler: `styleCheck:error` in `nim.cfg` (NEP-1 names are an error in
   every build). It found `{.passC: ...}` in `src/promlite.nim`, which is `{.passc: ...}` now.
   `nimble test` passes (6, 23 and 18 tests).
