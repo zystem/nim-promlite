@@ -5,7 +5,13 @@ same notes. Dates are the dates of the tagged commits.
 
 No release so far fixed a vulnerability that had a CVE or a similar identifier.
 
-## Unreleased
+## 0.3.4 — 2026-12-29
+
+**Install this version, not 0.3.0 to 0.3.3: those four install an empty package through nimble**
+(see Fixed). The change in `src/` is small: the TLS glue counts an alert or close_notify that the
+socket would not take, instead of discarding it. The tag is signed, as before, with no files
+(how to check it: `docs/VERIFY.md`). Not run: `git tag -v` and an install through nimble of the
+tag itself; both are done after the tag is pushed.
 
 ### Added
 - A second release signer: the key of the second maintainer (`SHA256:CJ6sDaGpNVxXxgfEprcfe2dzmDGtEaJmmhc2vsnVSgU`) is a line of `docs/allowed_signers`, so
