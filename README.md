@@ -230,7 +230,7 @@ The TLS tests make their certificates with the `openssl` program, which must be 
 `nimble test` runs the tests twice: with TLS, and built with `-d:promliteNoTls` (TLS suite left
 out).
 Each test program also writes its results as JUnit XML: `build/junit/t_basic.xml`,
-`build/junit/t_check_junit.xml` and `build/junit-notls/t_basic.xml` (set `PROMLITE_JUNIT_DIR` to use another folder). After the tests,
+`build/junit/t_check_junit.xml`, `build/junit/t_tlsglue.xml` and `build/junit-notls/t_basic.xml` (set `PROMLITE_JUNIT_DIR` to use another folder). After the tests,
 `nimble test` runs `tools/check_junit.nim`, which reads those files with an XML parser and fails
 when a file is missing, is not closed, has no test, or holds a failed, errored or skipped test. So
 a test program that stops early with exit code 0 still fails the run. Example output (checked on
@@ -239,8 +239,17 @@ a test program that stops early with exit code 0 still fails the run. Example ou
 ```
 build/junit/t_check_junit.xml: 6 tests, all passed
 build/junit/t_basic.xml: 23 tests, all passed
+build/junit/t_tlsglue.xml: 3 tests, all passed
 build/junit-notls/t_basic.xml: 18 tests, all passed
 ```
+
+`nimble coverage` (needs GCC's `gcov`) builds `tests/t_basic.nim` and `tests/t_tlsglue.nim` with
+`--coverage`, runs them, and reads the line counts with `tools/coverage.py` (results in
+`build/junit-coverage/coverage.xml`, text in `build/coverage/summary.txt`). It fails when fewer than
+80% of the lines of `src/promlite.nim` and `src/promlite/tlsglue.nim` ran. The vendored
+`darkhttpd.c` is reported with its own number and is not in the threshold: most of it is
+features this exporter does not use (directory listing, keep-alive, logging). Line coverage, not
+branch coverage: gcov counts the branches of the C that Nim generates, which is noise.
 
 `nimble sanitize` builds `tests/t_basic.nim` with `-fsanitize=address,undefined` and runs it. The
 test servers that the tests start are children whose exit code and stderr the tests do not read, so

@@ -29,6 +29,11 @@ task installcheck, "nimble install into a clean NIMBLE_DIR, then import promlite
   exec "python3 -I tools/install_check.py build/junit-install/install.xml"
   exec "nim c -r --hints:off --path:src --nimcache:build/nimcache-tools -o:build/check_junit tools/check_junit.nim build/junit-install/install.xml"
 
+task coverage, "Line coverage of the tests with gcov; fails below 80% of the Nim lines (needs GCC)":
+  rmDir "build/junit-coverage"
+  exec "python3 -I tools/coverage.py --junit build/junit-coverage/coverage.xml"
+  exec "nim c -r --hints:off --path:src --nimcache:build/nimcache-tools -o:build/check_junit tools/check_junit.nim build/junit-coverage/coverage.xml"
+
 task sanitize, "Run the tests under AddressSanitizer, LeakSanitizer and UBSan":
   # Reports of the child processes (test servers) go to files in build/sanitizer-logs, because
   # the tests do not read the stderr or the exit code of every child. Every check below must pass.

@@ -8,6 +8,11 @@ No release so far fixed a vulnerability that had a CVE or a similar identifier.
 ## Unreleased
 
 ### Added
+- `nimble coverage` (`tools/coverage.py`, CI job `coverage`): line coverage of the tests with gcov.
+  Run 2026-12-31 on Nim 2.4.0, gcc 13.3: the Nim code (`src/promlite.nim`, `tlsglue.nim`) 485 of
+  557 lines, 87.1%; the vendored darkhttpd 645 of 1488 lines, 43.3% (not in the threshold). The
+  run fails below 80% of the Nim lines (checked: it fails with `--min 95`). Not run: on GitHub's
+  runners (gcc 15), on arm64; it is not a required check yet.
 - `tests/t_tlsglue.nim` tests `bestEffortFailureCount` over a socket pair: a close_notify that the
   peer takes is not counted; a close_notify and an alert that the socket refuses (the peer is
   gone) are. With the counter switched off the two last tests fail (checked by hand). It is run by
