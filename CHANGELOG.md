@@ -5,6 +5,14 @@ same notes. Dates are the dates of the tagged commits.
 
 No release so far fixed a vulnerability that had a CVE or a similar identifier.
 
+## Unreleased
+
+### Added
+- `tests/t_tlsglue.nim` tests `bestEffortFailureCount` over a socket pair: a close_notify that the
+  peer takes is not counted; a close_notify and an alert that the socket refuses (the peer is
+  gone) are. With the counter switched off the two last tests fail (checked by hand). It is run by
+  `nimble test`, in the TLS build only. Not run: under the sanitizers (`nimble sanitize`).
+
 ## 0.3.4 — 2026-12-29
 
 **Install this version, not 0.3.0 to 0.3.3: those four install an empty package through nimble**

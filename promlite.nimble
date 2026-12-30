@@ -18,10 +18,11 @@ task test, "Run tests":
   rmDir "build/junit-notls"
   exec "nim c -r --threads:on --path:src --nimcache:build/nimcache tests/t_check_junit.nim"
   exec "nim c -r --threads:on --path:src --nimcache:build/nimcache -o:build/t_basic tests/t_basic.nim"
+  exec "nim c -r --threads:on --path:src --nimcache:build/nimcache-glue -o:build/t_tlsglue tests/t_tlsglue.nim"
   putEnv "PROMLITE_JUNIT_DIR", "build/junit-notls"
   exec "nim c -r --threads:on -d:promliteNoTls --path:src --nimcache:build/nimcache-notls-t -o:build/t_basic_notls tests/t_basic.nim"
   delEnv "PROMLITE_JUNIT_DIR"
-  exec "nim c -r --path:src --nimcache:build/nimcache-tools -o:build/check_junit tools/check_junit.nim build/junit/t_check_junit.xml build/junit/t_basic.xml build/junit-notls/t_basic.xml"
+  exec "nim c -r --path:src --nimcache:build/nimcache-tools -o:build/check_junit tools/check_junit.nim build/junit/t_check_junit.xml build/junit/t_basic.xml build/junit/t_tlsglue.xml build/junit-notls/t_basic.xml"
 
 task installcheck, "nimble install into a clean NIMBLE_DIR, then import promlite from it (needs network)":
   rmDir "build/junit-install"
