@@ -10,8 +10,11 @@ No release so far fixed a vulnerability that had a CVE or a similar identifier.
 **Install this version, not 0.3.0 to 0.3.3: those four install an empty package through nimble**
 (see Fixed). The change in `src/` is small: the TLS glue counts an alert or close_notify that the
 socket would not take, instead of discarding it. The tag is signed, as before, with no files
-(how to check it: `docs/VERIFY.md`). Not run: `git tag -v` and an install through nimble of the
-tag itself; both are done after the tag is pushed.
+(how to check it: `docs/VERIFY.md`). Checked 2026-12-29 after the tag was pushed: `git tag -v`
+with `docs/allowed_signers` says a good signature (owner's key); `release.yml` passed; `nimble
+install` of the tag into a clean NIMBLE_DIR installs `promlite.nim`, `promlite/tlsglue.nim` and
+`promlite/vendor/`, and a program with `import promlite` builds and runs. Not run: the second
+maintainer's key on a tag.
 
 ### Added
 - A second release signer: the key of the second maintainer (`SHA256:CJ6sDaGpNVxXxgfEprcfe2dzmDGtEaJmmhc2vsnVSgU`) is a line of `docs/allowed_signers`, so
