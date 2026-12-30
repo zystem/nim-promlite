@@ -61,7 +61,7 @@ jobs:
           persist-credentials: false
       - uses: jiro4989/setup-nim-action@ffdfa74c59695df1548c2048caf44dc1c60220a3 # v2.5.2
         with:
-          nim-version: "2.2.12"
+          nim-version: "2.4.4"
           repo-token: ${{ secrets.GITHUB_TOKEN }}
       - run: nimble installcheck
 
@@ -76,7 +76,7 @@ jobs:
           persist-credentials: false
       - uses: jiro4989/setup-nim-action@ffdfa74c59695df1548c2048caf44dc1c60220a3 # v2.5.2
         with:
-          nim-version: "2.4.0"
+          nim-version: "2.4.4"
           repo-token: ${{ secrets.GITHUB_TOKEN }}
       - run: nim c -r --threads:on -d:promliteNoTls --path:src --nimcache:build/nimcache-notls -o:build/t_basic_notls tests/t_basic.nim
         env:
@@ -96,7 +96,7 @@ jobs:
           persist-credentials: false
       - uses: jiro4989/setup-nim-action@ffdfa74c59695df1548c2048caf44dc1c60220a3 # v2.5.2
         with:
-          nim-version: "2.4.0"
+          nim-version: "2.4.4"
           repo-token: ${{ secrets.GITHUB_TOKEN }}
       - run: nimble install -y --depsOnly
       # The runner's kernel has vm.mmap_rnd_bits above 28, where an AddressSanitizer binary crashes
@@ -122,7 +122,7 @@ jobs:
           persist-credentials: false
       - uses: jiro4989/setup-nim-action@ffdfa74c59695df1548c2048caf44dc1c60220a3 # v2.5.2
         with:
-          nim-version: "2.4.0"
+          nim-version: "2.4.4"
           repo-token: ${{ secrets.GITHUB_TOKEN }}
       - run: nimble install -y --depsOnly
       - run: nimble prometheus
