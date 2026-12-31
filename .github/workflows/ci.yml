@@ -65,6 +65,20 @@ jobs:
           repo-token: ${{ secrets.GITHUB_TOKEN }}
       - run: nimble installcheck
 
+  repeatable:
+    # The same source built three times (two empty caches, another folder) gives one SHA-256.
+    name: repeatable build
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jiro4989/setup-nim-action@ffdfa74c59695df1548c2048caf44dc1c60220a3 # v2.5.2
+        with:
+          nim-version: "2.4.4"
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: nimble repeatable
+
   coverage:
     # Line coverage of the tests (gcov). The Nim code of the library must reach 80%; the vendored
     # darkhttpd is reported with its own number and is not part of the threshold (tools/coverage.py).
