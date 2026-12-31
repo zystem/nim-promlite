@@ -48,7 +48,14 @@ when not defined(promliteNoTls):
   import promlite/tlsglue
   {.passc: "-DPROMLITE_TLS".}
 
-{.compile: "promlite/vendor/darkhttpd_promlite.c".}
+# The vendored C core is built with hardening flags of its own, so that they do not depend on the
+# defaults of the distribution's gcc (Ubuntu turns most of them on, Alpine and others do not):
+# stack protector, fortified libc calls, stack clash protection, format string checks. Only this
+# file gets them; the user's code is built with the user's flags. tools/hardening_check.py checks
+# the result in the compiled program.
+const vendoredCFlags = "-O2 -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=2 -fstack-protector-strong " &
+  "-fstack-clash-protection -Wformat -Wformat-security"
+{.compile("promlite/vendor/darkhttpd_promlite.c", vendoredCFlags).}
 
 proc darkhttpdMain(argc: cint; argv: cstringArray): cint {.importc: "promlite_darkhttpd_main".}
 

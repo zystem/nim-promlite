@@ -269,6 +269,16 @@ response`); mutual TLS works with a client certificate and is refused without on
 tls: certificate required`); a certificate renewed while Prometheus scrapes is served to new
 connections and the target stays `up`.
 
+`nimble hardening` builds `examples/basic.nim` with `-fno-stack-protector -U_FORTIFY_SOURCE` for the
+whole program, as a toolchain without those defaults would, and checks that the vendored C core still
+has them: the compile command Nim recorded holds its own flags (`-D_FORTIFY_SOURCE=2
+-fstack-protector-strong -fstack-clash-protection -Wformat -Wformat-security`, `vendoredCFlags` in
+`src/promlite.nim`), and the program imports `__stack_chk_fail` and fortified `__*_chk` functions. Without
+the flags in `src/promlite.nim` the check fails (tried on 2026-12-31). Only the vendored file gets
+them. Linking is the build of your exporter: for a program that serves the network, build it as a
+position-independent executable with `-Wl,-z,relro,-z,now` (`--passL`), as the distributions' gcc does
+by default.
+
 Nim does not rebuild the C object when only `src/promlite/vendor/darkhttpd.c` changes (the
 compiled file is `darkhttpd_promlite.c`, which includes it): delete the `*darkhttpd*` files from
 your `--nimcache` before testing a change there. CI builds from a clean checkout.

@@ -39,6 +39,11 @@ task repeatable, "Build examples/basic.nim three times and compare the SHA-256 o
   exec "python3 -I tools/repeatable.py build/junit-repeatable/repeatable.xml"
   exec "nim c -r --hints:off --path:src --nimcache:build/nimcache-tools -o:build/check_junit tools/check_junit.nim build/junit-repeatable/repeatable.xml"
 
+task hardening, "Check that the vendored C core is built with its own hardening flags":
+  rmDir "build/junit-hardening"
+  exec "python3 -I tools/hardening_check.py build/junit-hardening/hardening.xml"
+  exec "nim c -r --hints:off --path:src --nimcache:build/nimcache-tools -o:build/check_junit tools/check_junit.nim build/junit-hardening/hardening.xml"
+
 task sanitize, "Run the tests under AddressSanitizer, LeakSanitizer and UBSan":
   # Reports of the child processes (test servers) go to files in build/sanitizer-logs, because
   # the tests do not read the stderr or the exit code of every child. Every check below must pass.
