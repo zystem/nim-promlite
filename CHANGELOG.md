@@ -13,6 +13,17 @@ No release so far fixed a vulnerability that had a CVE or a similar identifier.
   557 lines, 87.1%; the vendored darkhttpd 645 of 1488 lines, 43.3% (not in the threshold). The
   run fails below 80% of the Nim lines (checked: it fails with `--min 95`). Not run: on GitHub's
   runners (gcc 15), on arm64; it is not a required check yet.
+- `nimble repeatable` (`tools/repeatable.py`, CI job `repeatable build`): `examples/basic.nim` is
+  built three times (empty caches, another folder) and the SHA-256 of the files must be equal.
+  Run 2026-12-31 locally and on GitHub's runner: equal. Not run: arm64, other compilers.
+- `nimble hardening` (`tools/hardening_check.py`, CI job `hardening flags`): the vendored C core
+  is built with `-D_FORTIFY_SOURCE=2 -fstack-protector-strong -fstack-clash-protection -Wformat
+  -Wformat-security` of its own (`vendoredCFlags` in `src/promlite.nim`; `-O2` too, which fortify
+  needs), no longer only where the distribution's gcc has them on. The check builds with those
+  defaults off and reads the compile command and the program's imports; without the flags it fails
+  (checked on 2026-12-31). Run locally (gcc 13.3): `nimble test`, `nimble sanitize` and
+  `nimble coverage` pass (the vendored C lines are 585 of 1307, 44.8%, now). Not run: on arm64, on
+  another C compiler.
 - `tests/t_tlsglue.nim` tests `bestEffortFailureCount` over a socket pair: a close_notify that the
   peer takes is not counted; a close_notify and an alert that the socket refuses (the peer is
   gone) are. With the counter switched off the two last tests fail (checked by hand). It is run by
