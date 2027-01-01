@@ -9,10 +9,11 @@ No release so far fixed a vulnerability that had a CVE or a similar identifier.
 
 ### Added
 - `nimble coverage` (`tools/coverage.py`, CI job `coverage`): line coverage of the tests with gcov.
-  Run 2026-12-31 on Nim 2.4.0, gcc 13.3: the Nim code (`src/promlite.nim`, `tlsglue.nim`) 485 of
-  557 lines, 87.1%; the vendored darkhttpd 645 of 1488 lines, 43.3% (not in the threshold). The
-  run fails below 80% of the Nim lines (checked: it fails with `--min 95`). Not run: on GitHub's
-  runners (gcc 15), on arm64; it is not a required check yet.
+  The run fails below 80% of the Nim lines (checked: it fails with `--min 95`). Run on GitHub's
+  runner (Nim 2.4.4, gcc 15, `main` at 5f701b2, 2027-01-01): the Nim code (`src/promlite.nim`,
+  `tlsglue.nim`) 482 of 553 lines, 87.2%; the vendored darkhttpd 586 of 1306 lines, 44.9% (not in
+  the threshold; it was 645 of 1488, 43.3%, before the C core got `-O2` and its hardening flags).
+  Not run: on arm64. It is not a required check yet.
 - `nimble repeatable` (`tools/repeatable.py`, CI job `repeatable build`): `examples/basic.nim` is
   built three times (empty caches, another folder) and the SHA-256 of the files must be equal.
   Run 2026-12-31 locally and on GitHub's runner: equal. Not run: arm64, other compilers.
