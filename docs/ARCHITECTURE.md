@@ -54,7 +54,7 @@ of the API.
 ## Build
 
 `nimble install` (a source package). The C file is built by the Nim compiler with the user's
-compiler flags. CI builds with Nim 2.2.12 and 2.4.0, with `-d:promliteNoTls`, and with
+compiler flags. CI builds with Nim 2.2.12 and 2.4.2, with `-d:promliteNoTls`, and with
 AddressSanitizer and UBSan.
 
 ## Limits that follow from the design
