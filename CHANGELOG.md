@@ -7,6 +7,16 @@ No release so far fixed a vulnerability that had a CVE or a similar identifier.
 
 ## Unreleased
 
+### Changed
+- CI gets Nim only from `zystem/nim-pkg` (no more nim-lang.org through `setup-nim-action`, and no
+  `tools/install_nim_arm64.py` from `zystem/Nim`). The test matrix (2.2.12, 2.4.0) runs in the
+  `nim-upstream` images pinned by digest; the other jobs and arm64 install Nim 2.4.4 with
+  `tools/install_nim.py` (the deb, its SHA-256 in `tools/nim_packages.json`, `gh attestation
+  verify`). Checked by hand on amd64 on 2027-01-02: the script installs 2.4.4 and the attestation
+  verifies; a wrong SHA-256 is refused; `nimble test` passes in the 2.2.12 image (6, 23, 3 and 18
+  tests). Not run: on arm64, and the jobs on GitHub's runners (this change's own CI is the first
+  run). Renovate does not update these pins (the SHA-256 is of a nim-pkg release).
+
 ### Added
 - `nimble coverage` (`tools/coverage.py`, CI job `coverage`): line coverage of the tests with gcov.
   The run fails below 80% of the Nim lines (checked: it fails with `--min 95`). Run on GitHub's

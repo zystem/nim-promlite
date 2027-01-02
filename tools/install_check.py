@@ -50,7 +50,7 @@ def main() -> int:
         tmp = Path(tmp)
         nimble_dir, copy = tmp / "nimble", tmp / "repo"
         nimble_dir.mkdir()
-        env = dict(os.environ, NIMBLE_DIR=str(nimble_dir))   # HOME stays: choosenim reads it
+        env = dict(os.environ, NIMBLE_DIR=str(nimble_dir))   # HOME stays as it is
 
         def make_copy():
             names = [n for n in subprocess.run(

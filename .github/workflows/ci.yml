@@ -13,29 +13,31 @@ permissions:
 jobs:
   test:
     # `nimble test` builds tests/t_basic.nim with threads and runs it. The TLS tests make their
-    # certificates with the `openssl` program (on the runner).
+    # certificates with the `openssl` program (in the image). Nim comes from zystem/nim-pkg: the
+    # supported versions run in its mirror of the upstream images, pinned by digest (mirror.txt of
+    # zystem/nim-pkg), so the oldest version that promlite.nimble allows is tested as it is.
     name: tests (Nim ${{ matrix.nim }})
     runs-on: ubuntu-26.04
+    container: ${{ matrix.image }}
     strategy:
       fail-fast: false
       matrix:
-        # the oldest Nim that promlite.nimble allows, and the current stable one
-        nim: ["2.2.12", "2.4.0"]
+        # the oldest Nim that promlite.nimble allows, and a newer stable one
+        include:
+          - nim: "2.2.12"
+            image: ghcr.io/zystem/nim-upstream:2.2.12@sha256:d72bbc001a4d738ebf1508d3492680a050da806c54cf0396e05fe11ba950fb41
+          - nim: "2.4.0"
+            image: ghcr.io/zystem/nim-upstream:2.4.0@sha256:90010b41fe07ef09c9f489062cf04e5b7cbbeeafb03d90058588deab46f2798c
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jiro4989/setup-nim-action@ffdfa74c59695df1548c2048caf44dc1c60220a3 # v2.5.2
-        with:
-          nim-version: ${{ matrix.nim }}
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
       - run: nimble install -y --depsOnly
       - run: nimble test
 
   arm64:
-    # The other CPU an exporter is likely to meet (Raspberry Pi, Graviton, Ampere). nim-lang.org has
-    # no linux arm64 binary: Nim 2.4.0 comes from tools/install_nim_arm64.py (built from the Nim
-    # source by zystem/Nim, checked against its SHA-256). Only the plain tests run here: gcc's
+    # The other CPU an exporter is likely to meet (Raspberry Pi, Graviton, Ampere). Nim comes from
+    # zystem/nim-pkg like everywhere (tools/install_nim.py, the arm64 deb). Only the plain tests run here: gcc's
     # AddressSanitizer on this runner is not trusted (see nim-bearssl-tls, docs/building.md), so
     # the sanitizer job stays on x86_64.
     name: tests (arm64)
@@ -44,8 +46,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Nim for arm64
-        run: python3 -I tools/install_nim_arm64.py
+      - name: Nim from zystem/nim-pkg
+        run: python3 -I tools/install_nim.py
+        env:
+          GH_TOKEN: ${{ github.token }}
       - run: nimble install -y --depsOnly
       - run: nimble test
 
@@ -59,10 +63,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jiro4989/setup-nim-action@ffdfa74c59695df1548c2048caf44dc1c60220a3 # v2.5.2
-        with:
-          nim-version: "2.4.4"
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Nim from zystem/nim-pkg
+        run: python3 -I tools/install_nim.py
+        env:
+          GH_TOKEN: ${{ github.token }}
       - run: nimble installcheck
 
   repeatable:
@@ -73,10 +77,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jiro4989/setup-nim-action@ffdfa74c59695df1548c2048caf44dc1c60220a3 # v2.5.2
-        with:
-          nim-version: "2.4.4"
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Nim from zystem/nim-pkg
+        run: python3 -I tools/install_nim.py
+        env:
+          GH_TOKEN: ${{ github.token }}
       - run: nimble repeatable
 
   hardening:
@@ -88,10 +92,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jiro4989/setup-nim-action@ffdfa74c59695df1548c2048caf44dc1c60220a3 # v2.5.2
-        with:
-          nim-version: "2.4.4"
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Nim from zystem/nim-pkg
+        run: python3 -I tools/install_nim.py
+        env:
+          GH_TOKEN: ${{ github.token }}
       - run: nimble hardening
 
   coverage:
@@ -103,10 +107,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jiro4989/setup-nim-action@ffdfa74c59695df1548c2048caf44dc1c60220a3 # v2.5.2
-        with:
-          nim-version: "2.4.4"
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Nim from zystem/nim-pkg
+        run: python3 -I tools/install_nim.py
+        env:
+          GH_TOKEN: ${{ github.token }}
       - run: nimble coverage
 
   no-tls:
@@ -118,10 +122,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jiro4989/setup-nim-action@ffdfa74c59695df1548c2048caf44dc1c60220a3 # v2.5.2
-        with:
-          nim-version: "2.4.4"
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Nim from zystem/nim-pkg
+        run: python3 -I tools/install_nim.py
+        env:
+          GH_TOKEN: ${{ github.token }}
       - run: nim c -r --threads:on -d:promliteNoTls --path:src --nimcache:build/nimcache-notls -o:build/t_basic_notls tests/t_basic.nim
         env:
           PROMLITE_JUNIT_DIR: build/junit-notls
@@ -138,10 +142,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jiro4989/setup-nim-action@ffdfa74c59695df1548c2048caf44dc1c60220a3 # v2.5.2
-        with:
-          nim-version: "2.4.4"
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Nim from zystem/nim-pkg
+        run: python3 -I tools/install_nim.py
+        env:
+          GH_TOKEN: ${{ github.token }}
       - run: nimble install -y --depsOnly
       # The runner's kernel has vm.mmap_rnd_bits above 28, where an AddressSanitizer binary crashes
       # at start now and then. The runner is thrown away after the job.
@@ -164,9 +168,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jiro4989/setup-nim-action@ffdfa74c59695df1548c2048caf44dc1c60220a3 # v2.5.2
-        with:
-          nim-version: "2.4.4"
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Nim from zystem/nim-pkg
+        run: python3 -I tools/install_nim.py
+        env:
+          GH_TOKEN: ${{ github.token }}
       - run: nimble install -y --depsOnly
       - run: nimble prometheus

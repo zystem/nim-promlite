@@ -27,6 +27,13 @@ vulnerability, do not open an issue: see [SECURITY.md](SECURITY.md).
   and 2.4.0, tests built with `-d:promliteNoTls`, the run under AddressSanitizer, LeakSanitizer
   and UBSan (`nimble sanitize`), and the scrape with a real Prometheus (`nimble prometheus`).
   Test results are JUnit XML, read by `tools/check_junit.nim`.
+- **Nim comes from `zystem/nim-pkg`, and from nowhere else** (no nim-lang.org, no `choosenim`, no
+  Nim of the distribution). The test matrix (2.2.12 and 2.4.0, the versions the library supports)
+  runs in the `ghcr.io/zystem/nim-upstream` images pinned by digest in `.github/workflows/ci.yml`. The other jobs
+  install the one Nim version of the project (`default` in `tools/nim_packages.json`) with
+  `tools/install_nim.py`: the deb of the nim-pkg release, its SHA-256 pinned in that file, then
+  `gh attestation verify`. To change that version, change `default` and the file's SHA-256 from the
+  `SHA256SUMS` of the new release.
 - **Documentation.** A new setting, flag, error or behaviour gets its line in the README in the
   same pull request, and the README must not claim what the code does not do. Say what was run
   and what was not.
