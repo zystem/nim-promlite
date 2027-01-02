@@ -24,11 +24,11 @@ vulnerability, do not open an issue: see [SECURITY.md](SECURITY.md).
   policy of the project: major new functionality is added with an automated test). A fixed bug
   comes with a test that failed before the fix.
 - **Checks pass.** The pull request must pass the required checks of `main`: tests on Nim 2.2.12
-  and 2.4.0, tests built with `-d:promliteNoTls`, the run under AddressSanitizer, LeakSanitizer
+  and 2.4.2, tests built with `-d:promliteNoTls`, the run under AddressSanitizer, LeakSanitizer
   and UBSan (`nimble sanitize`), and the scrape with a real Prometheus (`nimble prometheus`).
   Test results are JUnit XML, read by `tools/check_junit.nim`.
 - **Nim comes from `zystem/nim-pkg`, and from nowhere else** (no nim-lang.org, no `choosenim`, no
-  Nim of the distribution). The test matrix (2.2.12 and 2.4.0, the versions the library supports)
+  Nim of the distribution). The test matrix (2.2.12 and 2.4.2, the versions the library supports)
   runs in the `ghcr.io/zystem/nim-upstream` images pinned by digest in `.github/workflows/ci.yml`. The other jobs
   install the one Nim version of the project (`default` in `tools/nim_packages.json`) with
   `tools/install_nim.py`: the deb of the nim-pkg release, its SHA-256 pinned in that file, then

@@ -9,7 +9,7 @@ No release so far fixed a vulnerability that had a CVE or a similar identifier.
 
 ### Changed
 - CI gets Nim only from `zystem/nim-pkg` (no more nim-lang.org through `setup-nim-action`, and no
-  `tools/install_nim_arm64.py` from `zystem/Nim`). The test matrix (2.2.12, 2.4.0) runs in the
+  `tools/install_nim_arm64.py` from `zystem/Nim`). The test matrix (2.2.12, 2.4.2) runs in the
   `nim-upstream` images pinned by digest; the other jobs and arm64 install Nim 2.4.4 with
   `tools/install_nim.py` (the deb, its SHA-256 in `tools/nim_packages.json`, `gh attestation
   verify`). Checked by hand on amd64 on 2027-01-02: the script installs 2.4.4 and the attestation
