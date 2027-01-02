@@ -1,0 +1,18 @@
+{
+  "_comment": "The Nim package of zystem/nim-pkg that CI installs on the runner (tools/install_nim.py). `default` is the Nim version of the project (one place). SHA-256 from the SHA256SUMS of the release, checked again by `gh attestation verify`. The test matrix runs its supported versions in the nim-upstream images pinned by digest in .github/workflows/ci.yml.",
+  "repository": "zystem/nim-pkg",
+  "default": "2.4.4",
+  "packages": {
+    "2.4.4": {
+      "tag": "nim-2.4.4-r4",
+      "amd64": {
+        "file": "nim_2.4.4-4_amd64.deb",
+        "sha256": "543f256dcb1502a078031e18a52e2df6c77d005a417a671a67d890e37de46176"
+      },
+      "arm64": {
+        "file": "nim_2.4.4-4_arm64.deb",
+        "sha256": "ff07627138197140e653f8eb9e28855ebdfcb005bccc072d9b39f2a4f983aabe"
+      }
+    }
+  }
+}
